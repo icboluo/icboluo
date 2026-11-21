@@ -3,7 +3,7 @@ package com.icboluo.datastructure;
 import java.util.List;
 
 /**
- * 个人身体、健身、体态与作息指标。
+ * 本人（男）身体、健身、体态与作息指标。
  * 单独成文件存放，方便大模型直接读取本人的个人数据。
  */
 public class PersonalMetrics {
@@ -17,9 +17,9 @@ public class PersonalMetrics {
                     new PersonalProfile.ExerciseRecord("屈腿（双腿）", "120 LB"),
                     new PersonalProfile.ExerciseRecord("哑铃推肩（单侧）", "8 KG"),
                     new PersonalProfile.ExerciseRecord("哑铃飞鸟（单侧）", "6 KG"),
-                    new PersonalProfile.ExerciseRecord("杠铃卧推（两侧）", "10 KG x 2 +12KG"),
-                    new PersonalProfile.ExerciseRecord("杠铃深蹲（两侧）", "17.5 KG x 2 + 12KG"),
-                    new PersonalProfile.ExerciseRecord("杠铃臀推", "10 KG x 2 + 12KG"),
+                    new PersonalProfile.ExerciseRecord("杠铃卧推（两侧）", "12.5 KG x 2 +12KG"),
+                    new PersonalProfile.ExerciseRecord("杠铃深蹲（两侧）", "20 KG x 2 + 12KG"),
+                    new PersonalProfile.ExerciseRecord("杠铃臀推", "15 KG x 2 + 12KG"),
                     new PersonalProfile.ExerciseRecord("罗马尼亚硬拉（两侧）", "15 KG x 2 + 20KG"),
                     new PersonalProfile.ExerciseRecord("正向蝴蝶机夹胸", "36 LB"),
                     new PersonalProfile.ExerciseRecord("反向蝴蝶机夹背", "27 LB"),
@@ -53,10 +53,17 @@ public class PersonalMetrics {
     }
 
     /**
-     * 个人身体数据与健身指标，含 BMI 派生指标
+     * 个人身体数据与健身指标，含 BMI 派生指标。
+     * 女生档案（FemaleMetrics）通过 PersonalMetrics.PersonalProfile 复用。
      */
     public record PersonalProfile(String gender, int heightCm, int weightKg, int age,
-                                  List<ExerciseRecord> exercises, List<String> postureIssues, List<String> lifeIssues) {
+                                  List<ExerciseRecord> exercises, List<String> postureIssues,
+                                  List<String> lifeIssues, List<String> healthIssues) {
+
+        public PersonalProfile(String gender, int heightCm, int weightKg, int age,
+                               List<ExerciseRecord> exercises, List<String> postureIssues, List<String> lifeIssues) {
+            this(gender, heightCm, weightKg, age, exercises, postureIssues, lifeIssues, List.of());
+        }
 
         public record ExerciseRecord(String name, String value) {
         }
@@ -67,22 +74,35 @@ public class PersonalMetrics {
             System.out.printf("性别：%s    年龄：%d    身高：%d cm    体重：%d kg%n", gender, age, heightCm, weightKg);
             System.out.printf("BMI：%.2f（%s）%n", bmi, bmiCategory(bmi));
             System.out.println("-----------------------------------------------------------");
-            System.out.printf("%-22s %-14s%n", "健身指标", "数值");
-            System.out.println("-----------------------------------------------------------");
-            for (ExerciseRecord e : exercises) {
-                System.out.printf("%-24s %-14s%n", e.name(), e.value());
+            if (!exercises.isEmpty()) {
+                System.out.printf("%-22s %-14s%n", "健身指标", "数值");
+                System.out.println("-----------------------------------------------------------");
+                for (ExerciseRecord e : exercises) {
+                    System.out.printf("%-24s %-14s%n", e.name(), e.value());
+                }
+                System.out.println("-----------------------------------------------------------");
             }
-            System.out.println("-----------------------------------------------------------");
-            System.out.println("体态问题：");
-            for (String issue : postureIssues) {
-                System.out.printf("  - %s%n", issue);
+            if (!postureIssues.isEmpty()) {
+                System.out.println("体态问题：");
+                for (String issue : postureIssues) {
+                    System.out.printf("  - %s%n", issue);
+                }
+                System.out.println("-----------------------------------------------------------");
             }
-            System.out.println("-----------------------------------------------------------");
-            System.out.println("生活作息问题：");
-            for (String issue : lifeIssues) {
-                System.out.printf("  - %s%n", issue);
+            if (!lifeIssues.isEmpty()) {
+                System.out.println("生活作息问题：");
+                for (String issue : lifeIssues) {
+                    System.out.printf("  - %s%n", issue);
+                }
+                System.out.println("-----------------------------------------------------------");
             }
-            System.out.println("-----------------------------------------------------------");
+            if (!healthIssues.isEmpty()) {
+                System.out.println("健康问题：");
+                for (String issue : healthIssues) {
+                    System.out.printf("  - %s%n", issue);
+                }
+                System.out.println("-----------------------------------------------------------");
+            }
         }
 
         private static String bmiCategory(double bmi) {

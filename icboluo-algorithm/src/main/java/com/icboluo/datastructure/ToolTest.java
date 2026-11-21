@@ -16,8 +16,8 @@ class ToolTest {
 
     //    1682721 / 827 = 2034.73
     //    1197352 / 827 = 1447.83
-    private static final int TOTAL_A = 587727;
-    private static final int TOTAL_B = 609623;
+    private static final int TOTAL_A = 569347;
+    private static final int TOTAL_B = 608336;
 
     //   月RATE = 年RATE / 12
     private static final BigDecimal MONTHLY_RATE_A = MathUtil.divide(0.032, 12, 10);
@@ -35,7 +35,7 @@ class ToolTest {
 
     @Test
     public void totalMoney() {
-        float a = 3003.71F;
+        float a = 2619.90F;
         float b = 2609.49F;
         System.out.println(STR."all total sum: \{a * aRemainPeriod() + b * bRemainPeriod()}, next: \{a * aRemainPeriod() + b * bRemainPeriod() - a - b}");
         System.out.println(STR."principal sum: \{TOTAL_A + TOTAL_B}");

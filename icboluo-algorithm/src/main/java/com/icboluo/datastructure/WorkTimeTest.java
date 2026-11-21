@@ -34,20 +34,20 @@ class WorkTimeTest {
         int remainingDays = totalDays - workedDays;
         System.out.println(STR."剩余天数 = \{remainingDays}");
 
-        // 剩余加班天数（加班日=10h、不加班日=7h）：(剩余天数 + 剩余需超出工时)/3，已计入以前工作时间
-        float remainingOvertimeTrue = (remainingDays + remainExcess) / 3F;
+        // 剩余加班天数（加班日=10h、不加班日=8h）：不加班日相对8h基准无超额，加班日多2h，故 = 剩余需超出 / (10-8)，已计入以前工作时间
+        float remainingOvertimeTrue = remainExcess / (10F - 8F);
         // 第一组：剩余加班天数向上取整（剩余不加班天数相应向下凑整）
         int remainingOvertimeUp = (int) Math.ceil(remainingOvertimeTrue);
         int remainingNormalUp = remainingDays - remainingOvertimeUp;
         System.out.println(STR."（向上取整）剩余加班天数 = \{remainingOvertimeUp}，剩余不加班天数 = \{remainingNormalUp}");
-        float excessUp = (remainingOvertimeUp - remainingOvertimeTrue) * 3F;
+        float excessUp = (remainingOvertimeUp - remainingOvertimeTrue) * (10F - 8F);
         System.out.println(STR."本月多余的贡献工时（相对日均工时，向上取整） = \{String.format("%.2f", excessUp)}");
 
         // 第二组：剩余加班天数向下取整（剩余不加班天数相应向上凑整）
         int remainingOvertimeDown = (int) Math.floor(remainingOvertimeTrue);
         int remainingNormalDown = remainingDays - remainingOvertimeDown;
         System.out.println(STR."（向下取整）剩余加班天数 = \{remainingOvertimeDown}，剩余不加班天数 = \{remainingNormalDown}");
-        float excessDown = (remainingOvertimeDown - remainingOvertimeTrue) * 3F;
+        float excessDown = (remainingOvertimeDown - remainingOvertimeTrue) * (10F - 8F);
         System.out.println(STR."本月多余的贡献工时（相对日均工时，向下取整） = \{String.format("%.2f", excessDown)}");
     }
 
