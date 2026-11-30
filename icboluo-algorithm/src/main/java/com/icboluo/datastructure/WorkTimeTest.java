@@ -103,7 +103,8 @@ class WorkTimeTest {
         record Segment(String day, String period, String status, double hours, double meal) {
         }
         Segment[] schedule = {
-                new Segment("第1天", "07:00 - 15:00", "休息", 8.0, 0.0),
+                new Segment("第1天", "07:00 - 10:30", "上班", 3.5, 0.0),
+                new Segment("第1天", "10:30 - 15:00", "休息", 3.5, 0.0),
                 new Segment("第1天", "15:00 - 01:30", "上班", 10.5, 0.5),
                 new Segment("第2天", "01:30 - 07:00", "休息", 5.5, 0.0),
                 new Segment("第2天", "07:00 - 16:30", "上班", 9.5, 1),

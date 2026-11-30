@@ -35,7 +35,7 @@ class ToolTest {
 
     @Test
     public void totalMoney() {
-        float a = 2619.90F;
+        float a = 2916.90F;
         float b = 2609.49F;
         System.out.println(STR."all total sum: \{a * aRemainPeriod() + b * bRemainPeriod()}, next: \{a * aRemainPeriod() + b * bRemainPeriod() - a - b}");
         System.out.println(STR."principal sum: \{TOTAL_A + TOTAL_B}");
@@ -244,7 +244,7 @@ class ToolTest {
                 new CostItem("通讯", BigDecimal.valueOf(70)),
                 new CostItem("物业费", BigDecimal.valueOf(246)),
                 new CostItem("理发", BigDecimal.valueOf(25)),
-                new CostItem("贷款A", BigDecimal.valueOf(3003)),
+                new CostItem("贷款A", BigDecimal.valueOf(2916)),
                 new CostItem("贷款B", BigDecimal.valueOf(1200)),
         };
         printCost(items);

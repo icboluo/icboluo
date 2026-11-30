@@ -24,7 +24,8 @@ public class FemaleMetrics {
             ),
             List.of(
                     "在车上时容易便秘",
-                    "有点脱发"
+                    "有点脱发",
+                    "毛孔较大，上班的时候容易长痘"
             )
     );
 
