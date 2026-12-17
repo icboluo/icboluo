@@ -213,6 +213,23 @@ public class StockQuoteServiceImpl implements StockQuoteService {
     }
 
     @Override
+    public List<StockChartVo> getAllStockCharts(Integer seasonId, String playerName) {
+        List<StockSeasonQuote> seasonQuotes = stockSeasonQuoteMapper.selectList(
+                new LambdaQueryWrapper<StockSeasonQuote>().eq(StockSeasonQuote::getSeasonId, seasonId));
+        List<java.time.LocalDate> tradeDates = seasonQuotes.stream()
+                .map(StockSeasonQuote::getTradeDate).distinct().toList();
+        List<String> codes = new ArrayList<>();
+        if (!tradeDates.isEmpty()) {
+            codes.addAll(stockDailyMapper.selectDistinctStockCodeByTradeDates(tradeDates));
+        }
+        // 交易过但赛季日线缺失的股票也要保留，避免遗漏已有交易记录
+        codes.addAll(getTradedStockCodes(seasonId, playerName));
+        return codes.stream().distinct().sorted()
+                .map(code -> getStockChart(seasonId, code, playerName))
+                .toList();
+    }
+
+    @Override
     public List<String> getTradedStockCodes(Integer seasonId, String playerName) {
         StockAccount account = stockAccountMapper.selectOne(new LambdaQueryWrapper<StockAccount>()
                 .eq(StockAccount::getSeasonId, seasonId)

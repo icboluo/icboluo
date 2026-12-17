@@ -14,10 +14,10 @@ import java.time.LocalDate;
  */
 class ToolTest {
 
-    //    1682721 / 827 = 2034.73
-    //    1197352 / 827 = 1447.83
-    private static final int TOTAL_A = 569347;
-    private static final int TOTAL_B = 608336;
+    //    1647622 / 827 = 1992.29
+    //    1174992 / 827 = 1420.79
+    private static final int TOTAL_A = 567948;
+    private static final int TOTAL_B = 607044;
 
     //   月RATE = 年RATE / 12
     private static final BigDecimal MONTHLY_RATE_A = MathUtil.divide(0.032, 12, 10);
@@ -26,11 +26,11 @@ class ToolTest {
     private static final LocalDate LOAN_START = LocalDate.of(2024, 1, 21);
 
     private static int aRemainPeriod() {
-        return LoanUtil.remainPeriod(LOAN_START, 311);
+        return LoanUtil.remainPeriod(LOAN_START, 311) - 1;
     }
 
     private static int bRemainPeriod() {
-        return LoanUtil.remainPeriod(LOAN_START, 360);
+        return LoanUtil.remainPeriod(LOAN_START, 360) - 1;
     }
 
     @Test

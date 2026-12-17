@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录、鉴权、证书、Cookie/Session 与 JWT 图解指南</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121a30;
+      --panel: #151f38;
+      --panel-2: #1b2745;
+      --line: #2b3a60;
+      --text: #e8edf8;
+      --muted: #9babca;
+      --brand: #6ea8fe;
+      --brand-2: #9b8cff;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --cyan: #22d3ee;
+      --radius: 16px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(110, 168, 254, .16), transparent 28rem),
+        radial-gradient(circle at 86% 18%, rgba(155, 140, 255, .14), transparent 26rem),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      line-height: 1.75;
+    }
+
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+
+    code {
+      background: rgba(110, 168, 254, .12);
+      color: #cfe0ff;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: .92em;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      background: #080d1b;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #d8e4fb;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 246px minmax(0, 1fr);
+      gap: 32px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 28px 80px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 18px;
+      background: rgba(21, 31, 56, .78);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: .04em;
+    }
+
+    .sidebar p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 8px 10px;
+      margin-bottom: 3px;
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 14px;
+      border-left: 2px solid transparent;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      color: var(--text);
+      background: rgba(110, 168, 254, .12);
+      border-left-color: var(--brand);
+      text-decoration: none;
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      padding: 42px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(110,168,254,.18), rgba(155,140,255,.10) 48%, rgba(34,211,238,.08));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(34,211,238,.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(110,168,254,.16);
+      border: 1px solid rgba(110,168,254,.35);
+      color: #bcd6ff;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .hero .lead {
+      max-width: 860px;
+      margin: 0;
+      color: #c8d5ec;
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn:hover { border-color: var(--brand); }
+    .btn.primary { background: var(--brand); color: #071224; border-color: var(--brand); font-weight: 700; }
+
+    section {
+      margin-top: 38px;
+      scroll-margin-top: 24px;
+    }
+
+    h2 {
+      font-size: 25px;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 24px 0 10px;
+      color: #f0f4ff;
+    }
+
+    p { margin: 10px 0; }
+
+    .card {
+      background: rgba(21, 31, 56, .82);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.14);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .mini {
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .mini .kicker {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .mini strong {
+      display: block;
+      margin: 6px 0 4px;
+      font-size: 17px;
+    }
+
+    .mini p { color: var(--muted); font-size: 14px; margin: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      margin: 2px 4px 2px 0;
+    }
+
+    .badge.blue { color: #bcd6ff; border-color: rgba(110,168,254,.42); background: rgba(110,168,254,.10); }
+    .badge.green { color: #bbf7d0; border-color: rgba(74,222,128,.42); background: rgba(74,222,128,.10); }
+    .badge.amber { color: #fde68a; border-color: rgba(251,191,36,.42); background: rgba(251,191,36,.10); }
+    .badge.red { color: #fecdd3; border-color: rgba(251,113,133,.42); background: rgba(251,113,133,.10); }
+    .badge.cyan { color: #a5f3fc; border-color: rgba(34,211,238,.42); background: rgba(34,211,238,.10); }
+
+    .callout {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--brand);
+      background: rgba(110,168,254,.08);
+      border-radius: 0 12px 12px 0;
+      color: #d8e5fa;
+    }
+
+    .callout.warn { border-left-color: var(--amber); background: rgba(251,191,36,.08); }
+    .callout.danger { border-left-color: var(--red); background: rgba(251,113,133,.08); }
+    .callout.ok { border-left-color: var(--green); background: rgba(74,222,128,.08); }
+
+    .diagram {
+      margin: 18px 0;
+      padding: 16px;
+      background: #0d1427;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow-x: auto;
+    }
+
+    .diagram svg { width: 100%; min-width: 680px; height: auto; display: block; }
+    .diagram figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    .node { fill: #182440; stroke: #3b507e; stroke-width: 1.5; rx: 12; }
+    .node-accent { fill: #1b3157; stroke: var(--brand); stroke-width: 2; rx: 12; }
+    .node-green { fill: #14352a; stroke: var(--green); stroke-width: 2; rx: 12; }
+    .node-amber { fill: #3a2d12; stroke: var(--amber); stroke-width: 2; rx: 12; }
+    .node-red { fill: #3a1d29; stroke: var(--red); stroke-width: 2; rx: 12; }
+    .txt { fill: var(--text); font-size: 14px; font-family: "Microsoft YaHei", sans-serif; }
+    .txt.small { font-size: 12px; fill: var(--muted); }
+    .txt.title { font-size: 16px; font-weight: 700; }
+    .edge { stroke: #6f86b8; stroke-width: 1.8; fill: none; }
+    .edge.dashed { stroke-dasharray: 5 5; }
+    .edge-label { fill: #aebfe0; font-size: 12px; font-family: "Microsoft YaHei", sans-serif; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(21,31,56,.7);
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 14px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: rgba(110,168,254,.10); color: #d8e7ff; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .steps { counter-reset: step; padding-left: 0; list-style: none; }
+    .steps li {
+      position: relative;
+      padding: 12px 14px 12px 48px;
+      margin-bottom: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #081224;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .codebox { position: relative; }
+    .codebox .copy {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      z-index: 1;
+      padding: 4px 10px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #1a2542;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .codebox .copy:hover { color: var(--text); border-color: var(--brand); }
+    .codebox + .codebox { margin-top: 12px; }
+
+    details {
+      margin: 10px 0;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    summary { cursor: pointer; font-weight: 700; color: #d8e7ff; }
+    details p, details ul { color: var(--muted); font-size: 14px; }
+
+    .footer {
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; padding: 18px; }
+      .sidebar { position: static; max-height: none; }
+      .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.cols-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .grid.cols-2, .grid.cols-4 { grid-template-columns: 1fr; }
+      .hero { padding: 26px; }
+      body { line-height: 1.65; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .sidebar, .hero-actions, .copy { display: none; }
+      .layout { display: block; max-width: none; padding: 0; }
+      .hero, .card, .mini, .diagram, .table-wrap { background: #fff; border-color: #ccc; box-shadow: none; color: #111; }
+      h1, h2, h3, strong, summary { color: #111; }
+      p, .hero .lead, .mini p, .diagram figcaption, details p, details ul { color: #333; }
+      pre { background: #f6f8fb; color: #111; border-color: #ccc; }
+      code { background: #edf2fb; color: #111; }
+      .txt { fill: #111; }
+      .txt.small, .edge-label { fill: #444; }
+      .node, .node-accent, .node-green, .node-amber, .node-red { fill: #fff; stroke: #555; }
+      .edge { stroke: #555; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>目录</h2>
+    <p>登录 / 鉴权 / 证书 / Cookie-Session / JWT</p>
+    <nav id="nav">
+      <a href="#overview">1. 先分清概念</a>
+      <a href="#login">2. 登录到底做了什么</a>
+      <a href="#tls">3. 证书与 HTTPS</a>
+      <a href="#session">4. Cookie / Session 鉴权</a>
+      <a href="#jwt">5. JWT 鉴权</a>
+      <a href="#compare">6. 对比与选型</a>
+      <a href="#practice">7. 推荐组合实践</a>
+      <a href="#risks">8. 攻击与防护</a>
+      <a href="#myths">9. 常见误区与自测</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <span class="tag">图解 + 示例 + 选型建议</span>
+      <h1>登录、鉴权、证书、Cookie/Session 与 JWT</h1>
+      <p class="lead">
+        这些概念经常一起出现，但解决的并不是同一个问题。本文用「证明你是谁 → 发凭证 → 带着凭证访问 → 系统判断你能做什么」这条主线，把 HTTP 世界里的身份认证与授权讲清楚。
+      </p>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="window.print()">打印 / 导出 PDF</button>
+        <a class="btn" href="#overview">从概念开始</a>
+        <a class="btn" href="#compare">直接看对比</a>
+      </div>
+    </header>
+
+    <section id="overview">
+      <h2>1. 先分清概念：别把“登录”和“鉴权”混成一件事</h2>
+      <div class="grid cols-4">
+        <div class="mini">
+          <span class="kicker">Identify</span>
+          <strong>身份标识</strong>
+          <p>声明“我是谁”：用户名、手机号、邮箱、员工号。标识本身不能证明身份。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">Authentication</span>
+          <strong>认证 / 登录</strong>
+          <p>证明“我确实是这个人”：密码、验证码、指纹、证书、一次性令牌等。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">Credential</span>
+          <strong>凭证 / 会话</strong>
+          <p>认证成功后发放的“通行证”：Cookie 里的 SessionId、JWT、API Key、客户端证书。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">Authorization</span>
+          <strong>鉴权 / 授权</strong>
+          <p>判断“你能不能做这件事”：角色、权限、scope、资源归属、租户隔离。</p>
+        </div>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 960 250" role="img" aria-label="认证与鉴权概念关系图">
+          <defs>
+            <marker id="arrow-overview" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="24" y="78" width="150" height="72" />
+          <text class="txt title" x="99" y="108" text-anchor="middle">用户</text>
+          <text class="txt small" x="99" y="130" text-anchor="middle">alice / 手机号</text>
+
+          <rect class="node" x="214" y="78" width="160" height="72" />
+          <text class="txt title" x="294" y="108" text-anchor="middle">认证因子</text>
+          <text class="txt small" x="294" y="130" text-anchor="middle">密码 / OTP / 证书</text>
+
+          <rect class="node-green" x="414" y="78" width="160" height="72" />
+          <text class="txt title" x="494" y="108" text-anchor="middle">凭证</text>
+          <text class="txt small" x="494" y="130" text-anchor="middle">SessionId / JWT</text>
+
+          <rect class="node-amber" x="614" y="78" width="160" height="72" />
+          <text class="txt title" x="694" y="108" text-anchor="middle">鉴权</text>
+          <text class="txt small" x="694" y="130" text-anchor="middle">角色 / scope / 归属</text>
+
+          <rect class="node" x="814" y="78" width="124" height="72" />
+          <text class="txt title" x="876" y="108" text-anchor="middle">资源</text>
+          <text class="txt small" x="876" y="130" text-anchor="middle">订单 / 文件</text>
+
+          <line class="edge" x1="174" y1="114" x2="214" y2="114" marker-end="url(#arrow-overview)" />
+          <line class="edge" x1="374" y1="114" x2="414" y2="114" marker-end="url(#arrow-overview)" />
+          <line class="edge" x1="574" y1="114" x2="614" y2="114" marker-end="url(#arrow-overview)" />
+          <line class="edge" x1="774" y1="114" x2="814" y2="114" marker-end="url(#arrow-overview)" />
+
+          <rect class="node" x="214" y="188" width="560" height="42" />
+          <text class="txt" x="494" y="215" text-anchor="middle">TLS 证书保护“传输通道”：防窃听、防篡改、确认服务器身份</text>
+          <line class="edge dashed" x1="294" y1="150" x2="294" y2="188" marker-end="url(#arrow-overview)" />
+          <line class="edge dashed" x1="694" y1="150" x2="694" y2="188" marker-end="url(#arrow-overview)" />
+        </svg>
+        <figcaption>证书解决“通道和服务器身份”问题；Cookie/Session、JWT 解决“应用层的用户凭证”问题；鉴权解决“权限”问题。</figcaption>
+      </figure>
+
+      <div class="callout">
+        <strong>一句话记忆：</strong>证书证明「网站是谁」，登录证明「用户是谁」，凭证让后续请求「记住这个用户」，鉴权决定「这个用户能干什么」。
+      </div>
+
+      <h3>HTTP 为什么需要“记住我”？</h3>
+      <p>
+        HTTP 默认是无状态的：上一个请求和下一个请求之间没有天然关联。浏览器每次请求都像第一次见面。于是我们需要一种方式，把“已经登录成功”这件事带到后续请求里。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>机制</th>
+              <th>凭证放在哪</th>
+              <th>服务端是否保存状态</th>
+              <th>典型场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cookie / Session</td>
+              <td>Cookie 里放一个无意义的 SessionId</td>
+              <td>保存：内存 / Redis / 数据库</td>
+              <td>传统 Web、后台管理系统</td>
+            </tr>
+            <tr>
+              <td>JWT Bearer</td>
+              <td><code>Authorization: Bearer ...</code></td>
+              <td>通常不保存会话状态（但仍需查用户/权限）</td>
+              <td>前后端分离、移动端、微服务 API</td>
+            </tr>
+            <tr>
+              <td>JWT 放 Cookie</td>
+              <td>Cookie（HttpOnly + Secure）</td>
+              <td>可无状态，也可配合刷新令牌状态</td>
+              <td>既要无状态又想降低 XSS 泄露风险</td>
+            </tr>
+            <tr>
+              <td>客户端证书 mTLS</td>
+              <td>浏览器/客户端安装证书</td>
+              <td>服务端校验证书链与映射身份</td>
+              <td>企业内网、金融、服务间调用</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="login">
+      <h2>2. 登录到底做了什么？</h2>
+      <p>
+        登录不是一个单独的动作，而是一段流程：提交身份与证明 → 服务端校验 → 建立可信上下文 → 发放凭证 → 后续请求携带凭证。
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 330" role="img" aria-label="登录流程时序图">
+          <defs>
+            <marker id="arrow-login" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="30" y="28" width="150" height="46" />
+          <text class="txt title" x="105" y="57" text-anchor="middle">浏览器 / 客户端</text>
+          <rect class="node" x="420" y="28" width="160" height="46" />
+          <text class="txt title" x="500" y="57" text-anchor="middle">认证服务</text>
+          <rect class="node" x="810" y="28" width="160" height="46" />
+          <text class="txt title" x="890" y="57" text-anchor="middle">用户库 / Redis</text>
+
+          <line class="edge dashed" x1="105" y1="74" x2="105" y2="292" />
+          <line class="edge dashed" x1="500" y1="74" x2="500" y2="292" />
+          <line class="edge dashed" x1="890" y1="74" x2="890" y2="292" />
+
+          <line class="edge" x1="105" y1="106" x2="500" y2="106" marker-end="url(#arrow-login)" />
+          <text class="edge-label" x="302" y="98" text-anchor="middle">1. POST /login（TLS 内）</text>
+
+          <line class="edge" x1="500" y1="142" x2="890" y2="142" marker-end="url(#arrow-login)" />
+          <text class="edge-label" x="695" y="134" text-anchor="middle">2. 查用户、校验密码哈希</text>
+
+          <line class="edge" x1="890" y1="178" x2="500" y2="178" marker-end="url(#arrow-login)" />
+          <text class="edge-label" x="695" y="170" text-anchor="middle">3. 返回用户与权限</text>
+
+          <line class="edge" x1="500" y1="214" x2="500" y2="242" marker-end="url(#arrow-login)" />
+          <text class="edge-label" x="510" y="232">4. 创建 Session 或签发 JWT</text>
+
+          <line class="edge" x1="500" y1="262" x2="105" y2="262" marker-end="url(#arrow-login)" />
+          <text class="edge-label" x="302" y="254" text-anchor="middle">5. Set-Cookie 或返回 accessToken</text>
+
+          <rect class="node-green" x="20" y="292" width="960" height="28" rx="8" />
+          <text class="txt small" x="500" y="311" text-anchor="middle">后续请求携带凭证：Cookie 自动带 / Authorization 头手动带</text>
+        </svg>
+        <figcaption>登录成功不等于“永久可信”：凭证有有效期、可撤销、可轮换，并受最小权限约束。</figcaption>
+      </figure>
+
+      <h3>认证因子：你凭什么证明自己</h3>
+      <div class="grid cols-3">
+        <div class="mini">
+          <span class="kicker">Something you know</span>
+          <strong>你知道的</strong>
+          <p>密码、PIN、密保答案。最常用，但也最容易被钓鱼、撞库、泄露。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">Something you have</span>
+          <strong>你拥有的</strong>
+          <p>手机验证码、TOTP、硬件 Key、客户端证书。比密码更难远程窃取。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">Something you are</span>
+          <strong>你本身的</strong>
+          <p>指纹、人脸、声纹。便利但属于生物特征，泄露后无法“改密码”。</p>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>密码存储原则：</strong>数据库里只能存带盐的慢哈希，例如 Argon2id、bcrypt、scrypt；不要用 MD5/SHA-1/SHA-256 直接存密码，也不要可逆加密。登录接口的失败次数要限流，重要系统应启用 MFA。
+      </div>
+
+      <h3>例子：一次最简单的登录请求</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>POST /api/auth/login HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "correct horse battery staple"
+}</code></pre>
+      </div>
+
+      <p>成功后有两种常见返回方式：</p>
+
+      <h4>Session 风格</h4>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>HTTP/1.1 200 OK
+Set-Cookie: SESSIONID=9f2c...a41; Path=/; HttpOnly; Secure; SameSite=Lax
+
+{
+  "nickname": "Alice",
+  "roles": ["USER"]
+}</code></pre>
+      </div>
+
+      <h4>JWT 风格</h4>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "v1.Mr8p...",
+  "tokenType": "Bearer",
+  "expiresIn": 900
+}</code></pre>
+      </div>
+    </section>
+
+    <section id="tls">
+      <h2>3. 证书：先搞清楚“网站是谁”，再谈登录</h2>
+      <p>
+        证书通常指 X.509 数字证书。它把一个公钥和一个主体（域名、组织、服务等）绑定起来，并由可信的证书颁发机构 CA 签名。浏览器访问 HTTPS 时，会校验证书是否可信、域名是否匹配、是否在有效期内。
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 350" role="img" aria-label="TLS 握手与证书校验流程">
+          <defs>
+            <marker id="arrow-tls" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="40" y="26" width="170" height="48" />
+          <text class="txt title" x="125" y="56" text-anchor="middle">客户端 / 浏览器</text>
+          <rect class="node" x="820" y="26" width="140" height="48" />
+          <text class="txt title" x="890" y="56" text-anchor="middle">服务器</text>
+          <rect class="node-amber" x="420" y="26" width="160" height="48" />
+          <text class="txt title" x="500" y="56" text-anchor="middle">CA / 信任链</text>
+
+          <line class="edge dashed" x1="125" y1="74" x2="125" y2="312" />
+          <line class="edge dashed" x1="890" y1="74" x2="890" y2="312" />
+
+          <line class="edge" x1="125" y1="104" x2="890" y2="104" marker-end="url(#arrow-tls)" />
+          <text class="edge-label" x="508" y="96" text-anchor="middle">1. Client Hello：支持的 TLS 版本、密码套件、随机数</text>
+
+          <line class="edge" x1="890" y1="140" x2="125" y2="140" marker-end="url(#arrow-tls)" />
+          <text class="edge-label" x="508" y="132" text-anchor="middle">2. Server Hello + 证书链 + 公钥</text>
+
+          <line class="edge" x1="500" y1="158" x2="500" y2="180" marker-end="url(#arrow-tls)" />
+          <text class="edge-label" x="510" y="174">3. 验证签名链、域名、有效期、吊销状态</text>
+
+          <line class="edge" x1="125" y1="206" x2="890" y2="206" marker-end="url(#arrow-tls)" />
+          <text class="edge-label" x="508" y="198" text-anchor="middle">4. 用证书公钥完成密钥交换，生成会话密钥</text>
+
+          <rect class="node-green" x="270" y="244" width="460" height="54" />
+          <text class="txt title" x="500" y="266" text-anchor="middle">5. 后续 HTTP 报文用对称密钥加密</text>
+          <text class="txt small" x="500" y="286" text-anchor="middle"> confidentiality + integrity：别人看不到，也改不动</text>
+
+          <rect class="node-red" x="340" y="312" width="320" height="30" rx="8" />
+          <text class="txt small" x="500" y="332" text-anchor="middle">证书校验失败：浏览器拦截，不应继续输入密码</text>
+        </svg>
+        <figcaption>TLS 先建立安全通道，再传输登录表单或 Token。证书校验失败时，密码和 Cookie 都可能暴露给中间人。</figcaption>
+      </figure>
+
+      <h3>证书里有什么？</h3>
+      <div class="grid cols-2">
+        <div class="mini">
+          <span class="kicker">X.509 常见字段</span>
+          <strong>主体与公钥</strong>
+          <p>
+            <span class="badge blue">Subject / CN</span>
+            <span class="badge blue">SAN 域名</span>
+            <span class="badge blue">Public Key</span>
+            <span class="badge blue">Issuer</span>
+            <span class="badge blue">Not Before / After</span>
+            <span class="badge blue">Serial Number</span>
+          </p>
+        </div>
+        <div class="mini">
+          <span class="kicker">验证内容</span>
+          <strong>信任链 + 主机名 + 时间</strong>
+          <p>浏览器从服务器证书一路验到根 CA；同时检查访问的域名是否命中 SAN，证书是否过期或吊销。</p>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>自签名证书不等于“不安全加密”</strong>：它同样可以加密，但浏览器默认不信任其身份，无法确认“你连的就是真服务器”。开发环境可以手动导入信任，生产环境应使用可信 CA 或自动化证书管理。
+      </div>
+
+      <h3>证书 vs 密码 vs Token</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>证书</th>
+              <th>密码</th>
+              <th>会话 / JWT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>主要证明</td>
+              <td>公钥属于某个域名/主体，由 CA 背书</td>
+              <td>用户知道某个秘密</td>
+              <td>用户此前认证成功，持有凭证</td>
+            </tr>
+            <tr>
+              <td>工作层次</td>
+              <td>传输层 / TLS，mTLS 时也可做客户端身份</td>
+              <td>应用层登录入口</td>
+              <td>应用层后续请求</td>
+            </tr>
+            <tr>
+              <td>生命周期</td>
+              <td>月到年，需续期与轮换</td>
+              <td>用户主动修改或泄露后重置</td>
+              <td>分钟到天，可刷新与撤销</td>
+            </tr>
+            <tr>
+              <td>泄露后果</td>
+              <td>私钥泄露可冒充服务器/客户端，需吊销</td>
+              <td>可被撞库登录，需 MFA 兜底</td>
+              <td>可在有效期内冒充用户，需吊销或短过期</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>例子：本地生成与查看自签名证书</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code># 生成自签名证书与私钥（仅建议用于本地开发）
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout server.key -out server.crt -days 365 \
+  -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost"
+
+# 查看证书内容
+openssl x509 -in server.crt -text -noout
+
+# 用 CA 校验证书链
+openssl verify -CAfile ca.crt server.crt</code></pre>
+      </div>
+
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code># 强制校验证书（不要在生产环境用 -k / --insecure 跳过校验）
+curl https://example.com/api/health
+
+# 仅调试自签名证书时临时跳过校验
+curl -k https://localhost:8443/api/health</code></pre>
+      </div>
+    </section>
+
+    <section id="session">
+      <h2>4. Cookie / Session 鉴权：服务端记住你</h2>
+      <p>
+        Session 的核心思想：服务端保存一份会话数据，浏览器只拿一个随机的 SessionId。Cookie 是浏览器自动携带这个小凭证的方式，Session 是服务端保存状态的方式。两者经常配合，但不是同一个东西。
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 340" role="img" aria-label="Cookie Session 鉴权流程">
+          <defs>
+            <marker id="arrow-session" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="30" y="30" width="180" height="54" />
+          <text class="txt title" x="120" y="52" text-anchor="middle">浏览器</text>
+          <text class="txt small" x="120" y="72" text-anchor="middle">Cookie Jar</text>
+
+          <rect class="node" x="410" y="30" width="180" height="54" />
+          <text class="txt title" x="500" y="52" text-anchor="middle">应用服务器</text>
+          <text class="txt small" x="500" y="72" text-anchor="middle">Filter / Interceptor</text>
+
+          <rect class="node-green" x="790" y="30" width="180" height="54" />
+          <text class="txt title" x="880" y="52" text-anchor="middle">Session Store</text>
+          <text class="txt small" x="880" y="72" text-anchor="middle">Redis / DB / 内存</text>
+
+          <line class="edge" x1="120" y1="104" x2="500" y2="104" marker-end="url(#arrow-session)" />
+          <text class="edge-label" x="310" y="96" text-anchor="middle">登录成功后：Set-Cookie: SESSIONID=abc123</text>
+
+          <line class="edge" x1="500" y1="140" x2="880" y2="140" marker-end="url(#arrow-session)" />
+          <text class="edge-label" x="690" y="132" text-anchor="middle">写入 abc123 -&gt; { userId, roles, exp }</text>
+
+          <line class="edge" x1="120" y1="186" x2="500" y2="186" marker-end="url(#arrow-session)" />
+          <text class="edge-label" x="310" y="178" text-anchor="middle">后续请求：Cookie: SESSIONID=abc123</text>
+
+          <line class="edge" x1="500" y1="222" x2="880" y2="222" marker-end="url(#arrow-session)" />
+          <text class="edge-label" x="690" y="214" text-anchor="middle">查询会话、校验过期、取出用户</text>
+
+          <line class="edge" x1="880" y1="258" x2="500" y2="258" marker-end="url(#arrow-session)" />
+          <text class="edge-label" x="690" y="250" text-anchor="middle">返回用户与权限</text>
+
+          <rect class="node-amber" x="250" y="292" width="500" height="38" rx="10" />
+          <text class="txt" x="500" y="317" text-anchor="middle">退出登录 / 踢下线：删除服务端 Session，Cookie 立即失效</text>
+        </svg>
+        <figcaption>SessionId 应足够随机、无业务含义；真正敏感的数据留在服务端。</figcaption>
+      </figure>
+
+      <h3>Cookie 的关键属性</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>属性</th>
+              <th>作用</th>
+              <th>建议</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>HttpOnly</code></td>
+              <td>JavaScript 不能读取该 Cookie</td>
+              <td>会话 Cookie 必开，显著降低 XSS 窃取风险</td>
+            </tr>
+            <tr>
+              <td><code>Secure</code></td>
+              <td>只在 HTTPS 下发送</td>
+              <td>生产环境必开</td>
+            </tr>
+            <tr>
+              <td><code>SameSite=Lax/Strict/None</code></td>
+              <td>限制跨站请求是否携带 Cookie</td>
+              <td>默认 Lax；跨站嵌入才用 None，且必须 Secure</td>
+            </tr>
+            <tr>
+              <td><code>Path</code> / <code>Domain</code></td>
+              <td>限制发送范围</td>
+              <td>能不跨子域就不跨；避免 Domain 设置过宽</td>
+            </tr>
+            <tr>
+              <td><code>Max-Age</code> / <code>Expires</code></td>
+              <td>控制持久或会话级 Cookie</td>
+              <td>结合服务端过期时间，设置合理寿命</td>
+            </tr>
+            <tr>
+              <td><code>__Host-</code> / <code>__Secure-</code></td>
+              <td>Cookie 名称前缀约束</td>
+              <td><code>__Host-</code> 要求 Secure、Path=/、无 Domain，更严格</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <strong>Cookie 会被浏览器自动带上</strong>，这正是 CSRF 的根因之一。即使有 SameSite，也建议对写操作使用 CSRF Token、校验 Origin/Referer，或要求自定义头。
+      </div>
+
+      <h3>例子：用 Cookie 访问受保护接口</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>GET /api/orders/42 HTTP/1.1
+Host: example.com
+Cookie: SESSIONID=abc123
+X-CSRF-Token: 7d9f...   # 写操作时携带
+
+# 服务端处理逻辑（伪代码）
+session = sessionStore.get("abc123")
+if session == null or session.expired:
+    return 401
+
+if !session.roles.contains("ORDER_READ") and session.userId != order.ownerId:
+    return 403
+
+return order</code></pre>
+      </div>
+
+      <h3>例子：浏览器 fetch 携带 Cookie</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>await fetch("/api/profile", {
+  method: "GET",
+  credentials: "include",
+  headers: { "X-CSRF-Token": csrfToken }
+});</code></pre>
+      </div>
+
+      <h3>Session 的优缺点</h3>
+      <div class="grid cols-2">
+        <div class="mini">
+          <span class="kicker">优点</span>
+          <strong>可控、好撤销</strong>
+          <p>服务端删除 Session 即可让凭证立刻失效；敏感信息不必放进浏览器；可集中管理强制下线。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">缺点</span>
+          <strong>有状态、要共享</strong>
+          <p>分布式系统需要共享 Session Store；Cookie 自动携带带来 CSRF；移动端/第三方客户端不如 Token 方便。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="jwt">
+      <h2>5. JWT 鉴权：把“通行证”签名后交给客户端</h2>
+      <p>
+        JWT（JSON Web Token）是一种紧凑的、带签名的声明格式。常见用法是：认证成功后服务端签发一个短期 <code>accessToken</code>，客户端每次请求把它放在 <code>Authorization: Bearer</code> 头中，服务端验签和声明后放行。
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 250" role="img" aria-label="JWT 三段结构图">
+          <defs>
+            <marker id="arrow-jwt" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="40" y="40" width="250" height="80" />
+          <text class="txt title" x="165" y="70" text-anchor="middle">Header</text>
+          <text class="txt small" x="165" y="94" text-anchor="middle">alg / typ / kid</text>
+
+          <rect class="node" x="375" y="40" width="250" height="80" />
+          <text class="txt title" x="500" y="70" text-anchor="middle">Payload</text>
+          <text class="txt small" x="500" y="94" text-anchor="middle">sub / exp / roles / scope</text>
+
+          <rect class="node-green" x="710" y="40" width="250" height="80" />
+          <text class="txt title" x="835" y="70" text-anchor="middle">Signature</text>
+          <text class="txt small" x="835" y="94" text-anchor="middle">用密钥对前两段签名</text>
+
+          <line class="edge" x1="290" y1="80" x2="375" y2="80" marker-end="url(#arrow-jwt)" />
+          <line class="edge" x1="625" y1="80" x2="710" y2="80" marker-end="url(#arrow-jwt)" />
+
+          <text class="txt" x="500" y="154" text-anchor="middle">base64url(Header) + "." + base64url(Payload) + "." + base64url(Signature)</text>
+
+          <rect class="node-amber" x="210" y="190" width="580" height="42" rx="10" />
+          <text class="txt" x="500" y="217" text-anchor="middle">签名保证“没被改过”，不代表“内容加密”，也不代表“拥有权限”</text>
+        </svg>
+        <figcaption>JWT 是“被签名的声明”，不是加密容器。默认 base64url 编码后肉眼可见，不要放密码、身份证号等敏感信息。</figcaption>
+      </figure>
+
+      <h3>服务端验签时要检查什么？</h3>
+      <ol class="steps">
+        <li><strong>算法白名单：</strong>只允许预期的 <code>RS256</code>、<code>ES256</code>、<code>HS256</code> 等；拒绝 <code>alg: none</code>，防止算法混淆。</li>
+        <li><strong>签名与密钥：</strong>HS256 用共享密钥验证；RS256/ES256 用公钥验证。若有 <code>kid</code>，从受控的密钥集合中选取，不要被 Token 牵着走。</li>
+        <li><strong>时间声明：</strong>检查 <code>exp</code> 是否过期、<code>nbf</code> 是否尚未生效，允许少量 clock skew。</li>
+        <li><strong>身份声明：</strong>检查 <code>iss</code> 发行者、<code>aud</code> 受众是否符合预期，避免拿了别的系统的 Token。</li>
+        <li><strong>权限声明：</strong>校验 <code>scope</code>、<code>roles</code>，并结合资源归属、租户、用户状态做最终鉴权。</li>
+        <li><strong>撤销与策略：</strong>必要时检查 <code>jti</code> 黑名单、用户 tokenVersion、会话版本或网关策略。</li>
+      </ol>
+
+      <div class="callout danger">
+        <strong>三个常见致命错误：</strong>① 不验签就读 payload；② 把 JWT 当加密使用；③ accessToken 有效期设成几天甚至永不过期。Token 一旦泄露，攻击者就是“你”。
+      </div>
+
+      <h3>JWT 请求与校验流程</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 290" role="img" aria-label="JWT 鉴权流程图">
+          <defs>
+            <marker id="arrow-jwtflow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="24" y="40" width="170" height="60" />
+          <text class="txt title" x="109" y="64" text-anchor="middle">客户端</text>
+          <text class="txt small" x="109" y="86" text-anchor="middle">带 Bearer Token</text>
+
+          <rect class="node" x="240" y="40" width="180" height="60" />
+          <text class="txt title" x="330" y="64" text-anchor="middle">网关 / Filter</text>
+          <text class="txt small" x="330" y="86" text-anchor="middle">验签、exp、iss、aud</text>
+
+          <rect class="node-amber" x="466" y="40" width="180" height="60" />
+          <text class="txt title" x="556" y="64" text-anchor="middle">鉴权决策</text>
+          <text class="txt small" x="556" y="86" text-anchor="middle">roles / scope / 归属</text>
+
+          <rect class="node-green" x="692" y="40" width="170" height="60" />
+          <text class="txt title" x="777" y="64" text-anchor="middle">业务服务</text>
+          <text class="txt small" x="777" y="86" text-anchor="middle">返回资源</text>
+
+          <rect class="node-red" x="882" y="40" width="94" height="60" />
+          <text class="txt title" x="929" y="64" text-anchor="middle">401 / 403</text>
+          <text class="txt small" x="929" y="86" text-anchor="middle">拒绝</text>
+
+          <line class="edge" x1="194" y1="70" x2="240" y2="70" marker-end="url(#arrow-jwtflow)" />
+          <line class="edge" x1="420" y1="70" x2="466" y2="70" marker-end="url(#arrow-jwtflow)" />
+          <line class="edge" x1="646" y1="70" x2="692" y2="70" marker-end="url(#arrow-jwtflow)" />
+          <line class="edge" x1="862" y1="70" x2="882" y2="70" marker-end="url(#arrow-jwtflow)" />
+
+          <line class="edge dashed" x1="330" y1="120" x2="330" y2="180" marker-end="url(#arrow-jwtflow)" />
+          <text class="edge-label" x="342" y="150">失败：签名无效 / 过期 / 受众不符</text>
+
+          <line class="edge dashed" x1="556" y1="120" x2="556" y2="180" marker-end="url(#arrow-jwtflow)" />
+          <text class="edge-label" x="568" y="150">失败：无权限 / 资源不属于该用户</text>
+
+          <rect class="node" x="230" y="200" width="540" height="54" rx="10" />
+          <text class="txt" x="500" y="221" text-anchor="middle">401：没认证或凭证无效；403：已认证但没权限</text>
+          <text class="txt small" x="500" y="240" text-anchor="middle">别把两者混用，否则前端很难判断是“重新登录”还是“提示无权限”</text>
+        </svg>
+        <figcaption>建议在网关或统一 Filter 完成 JWT 校验，业务层仍要做资源级鉴权。</figcaption>
+      </figure>
+
+      <h3>例子：解码后的 JWT 内容</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>Header:
+{
+  "alg": "RS256",
+  "typ": "JWT",
+  "kid": "auth-key-2026-01"
+}
+
+Payload:
+{
+  "iss": "https://auth.example.com",
+  "sub": "user_10086",
+  "aud": "order-api",
+  "iat": 1765948800,
+  "exp": 1765949700,
+  "jti": "7f1a9c...",
+  "roles": ["USER"],
+  "scope": "order:read order:write"
+}</code></pre>
+      </div>
+
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code>GET /api/orders/42 HTTP/1.1
+Host: example.com
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+      </div>
+
+      <h3>例子：refreshToken 轮换</h3>
+      <div class="codebox">
+        <button class="copy" type="button">复制</button>
+        <pre><code># accessToken：15 分钟，放内存，用于调用 API
+# refreshToken：7 天，HttpOnly + Secure Cookie，只能发给 /refresh
+
+POST /api/auth/refresh HTTP/1.1
+Cookie: REFRESH_TOKEN=v1.Mr8p...
+
+HTTP/1.1 200 OK
+Set-Cookie: REFRESH_TOKEN=v1.Nx72...; HttpOnly; Secure; SameSite=Strict; Path=/api/auth/refresh
+
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiJ9...",
+  "expiresIn": 900
+}</code></pre>
+      </div>
+
+      <p>
+        轮换时，旧 refreshToken 应立即作废。如果同一个旧 refreshToken 被再次使用，说明可能发生了盗用，应吊销该用户整个令牌家族并要求重新登录。
+      </p>
+
+      <h3>JWT 的优缺点</h3>
+      <div class="grid cols-2">
+        <div class="mini">
+          <span class="kicker">优点</span>
+          <strong>易扩展、跨服务友好</strong>
+          <p>服务端无需保存会话即可验证；移动端、第三方、微服务网关都容易接入；声明可携带基础权限信息。</p>
+        </div>
+        <div class="mini">
+          <span class="kicker">缺点</span>
+          <strong>撤销难、泄露代价大</strong>
+          <p>有效期内难以立刻失效；内容通常可见；依赖正确实现签名、时间、发行者与受众校验。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2>6. 对比与选型：到底该用哪个？</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>Cookie / Session</th>
+              <th>JWT Bearer</th>
+              <th>JWT 放 HttpOnly Cookie</th>
+              <th>mTLS 客户端证书</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>服务端状态</td>
+              <td>有，Session Store</td>
+              <td>通常无会话状态</td>
+              <td>通常无会话状态</td>
+              <td>证书状态 / 映射关系</td>
+            </tr>
+            <tr>
+              <td>浏览器自动携带</td>
+              <td>是</td>
+              <td>否，前端显式设置</td>
+              <td>是</td>
+              <td>由 TLS 层完成</td>
+            </tr>
+            <tr>
+              <td>CSRF 风险</td>
+              <td>较高，需防护</td>
+              <td>较低</td>
+              <td>较高，需防护</td>
+              <td>不适用传统 CSRF 场景</td>
+            </tr>
+            <tr>
+              <td>XSS 窃取风险</td>
+              <td>HttpOnly 可降低</td>
+              <td>若存 localStorage 较高</td>
+              <td>HttpOnly 可降低</td>
+              <td>私钥通常不暴露给 JS</td>
+            </tr>
+            <tr>
+              <td>即时撤销</td>
+              <td>容易</td>
+              <td>困难，靠短 exp + 黑名单 + 版本</td>
+              <td>同 JWT</td>
+              <td>吊销证书或在网关拒绝</td>
+            </tr>
+            <tr>
+              <td>移动端 / 第三方</td>
+              <td>一般</td>
+              <td>好</td>
+              <td>一般</td>
+              <td>接入复杂</td>
+            </tr>
+            <tr>
+              <td>适合场景</td>
+              <td>传统 Web、后台系统</td>
+              <td>开放 API、微服务、App</td>
+              <td>前后端分离但要降低 XSS 风险</td>
+              <td>高安全内网、服务间身份</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 380" role="img" aria-label="鉴权方案选择决策树">
+          <defs>
+            <marker id="arrow-decision" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="370" y="20" width="260" height="54" />
+          <text class="txt title" x="500" y="52" text-anchor="middle">你的客户端是什么？</text>
+
+          <line class="edge" x1="430" y1="74" x2="210" y2="126" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="285" y="88">浏览器后台</text>
+          <line class="edge" x1="570" y1="74" x2="790" y2="126" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="715" y="88">App / 第三方</text>
+
+          <rect class="node" x="70" y="126" width="280" height="54" />
+          <text class="txt title" x="210" y="157" text-anchor="middle">需要即时踢下线吗？</text>
+          <rect class="node" x="650" y="126" width="280" height="54" />
+          <text class="txt title" x="790" y="157" text-anchor="middle">需要跨服务统一验票吗？</text>
+
+          <line class="edge" x1="150" y1="180" x2="120" y2="236" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="90" y="208">是</text>
+          <line class="edge" x1="270" y1="180" x2="390" y2="236" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="345" y="208">否</text>
+          <line class="edge" x1="710" y1="180" x2="610" y2="236" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="645" y="208">是</text>
+          <line class="edge" x1="870" y1="180" x2="890" y2="236" marker-end="url(#arrow-decision)" />
+          <text class="edge-label" x="915" y="208">否</text>
+
+          <rect class="node-green" x="20" y="236" width="200" height="62" />
+          <text class="txt title" x="120" y="261" text-anchor="middle">Cookie + Session</text>
+          <text class="txt small" x="120" y="282" text-anchor="middle">Redis 共享会话</text>
+
+          <rect class="node-amber" x="290" y="236" width="200" height="62" />
+          <text class="txt title" x="390" y="261" text-anchor="middle">混合方案</text>
+          <text class="txt small" x="390" y="282" text-anchor="middle">短 JWT + 刷新令牌</text>
+
+          <rect class="node-green" x="510" y="236" width="200" height="62" />
+          <text class="txt title" x="610" y="261" text-anchor="middle">JWT + Refresh</text>
+          <text class="txt small" x="610" y="282" text-anchor="middle">网关统一校验</text>
+
+          <rect class="node" x="790" y="236" width="190" height="62" />
+          <text class="txt title" x="885" y="261" text-anchor="middle">简单 Token</text>
+          <text class="txt small" x="885" y="282" text-anchor="middle">如 OAuth Access Token</text>
+
+          <rect class="node" x="210" y="326" width="580" height="40" rx="10" />
+          <text class="txt" x="500" y="352" text-anchor="middle">无论怎么选，TLS、最小权限、审计日志和限流都不能省</text>
+        </svg>
+        <figcaption>没有“绝对最好”的方案，只有与业务约束匹配的组合。</figcaption>
+      </figure>
+
+      <h3>更现实的答案：混合方案</h3>
+      <p>
+        很多系统会同时使用多种机制：<strong>HTTPS + Cookie/Session 管浏览器会话 + JWT 作为服务间/API 访问凭证 + refreshToken 续期 + 证书保护传输与客户端身份</strong>。它们并不互斥。
+      </p>
+    </section>
+
+    <section id="practice">
+      <h2>7. 推荐组合实践</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 1000 330" role="img" aria-label="推荐混合鉴权架构">
+          <defs>
+            <marker id="arrow-practice" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6f86b8" />
+            </marker>
+          </defs>
+          <rect class="node-accent" x="30" y="40" width="160" height="60" />
+          <text class="txt title" x="110" y="64" text-anchor="middle">浏览器 / App</text>
+          <text class="txt small" x="110" y="86" text-anchor="middle">HTTPS 通道</text>
+
+          <rect class="node" x="250" y="40" width="180" height="60" />
+          <text class="txt title" x="340" y="64" text-anchor="middle">网关 / BFF</text>
+          <text class="txt small" x="340" y="86" text-anchor="middle">TLS 终止、验票、限流</text>
+
+          <rect class="node-green" x="490" y="40" width="180" height="60" />
+          <text class="txt title" x="580" y="64" text-anchor="middle">认证中心</text>
+          <text class="txt small" x="580" y="86" text-anchor="middle">登录、签发、刷新</text>
+
+          <rect class="node-amber" x="730" y="40" width="230" height="60" />
+          <text class="txt title" x="845" y="64" text-anchor="middle">业务服务</text>
+          <text class="txt small" x="845" y="86" text-anchor="middle">资源级鉴权、审计</text>
+
+          <line class="edge" x1="190" y1="70" x2="250" y2="70" marker-end="url(#arrow-practice)" />
+          <line class="edge" x1="430" y1="70" x2="490" y2="70" marker-end="url(#arrow-practice)" />
+          <line class="edge" x1="670" y1="70" x2="730" y2="70" marker-end="url(#arrow-practice)" />
+
+          <rect class="node" x="190" y="160" width="220" height="58" />
+          <text class="txt title" x="300" y="184" text-anchor="middle">Cookie 层</text>
+          <text class="txt small" x="300" y="205" text-anchor="middle">HttpOnly + Secure + SameSite</text>
+
+          <rect class="node" x="450" y="160" width="220" height="58" />
+          <text class="txt title" x="560" y="184" text-anchor="middle">Token 层</text>
+          <text class="txt small" x="560" y="205" text-anchor="middle">短 accessToken + 轮换 refreshToken</text>
+
+          <rect class="node" x="710" y="160" width="250" height="58" />
+          <text class="txt title" x="835" y="184" text-anchor="middle">权限层</text>
+          <text class="txt small" x="835" y="205" text-anchor="middle">角色 / scope / 租户 / 资源归属</text>
+
+          <line class="edge dashed" x1="300" y1="130" x2="300" y2="160" marker-end="url(#arrow-practice)" />
+          <line class="edge dashed" x1="560" y1="130" x2="560" y2="160" marker-end="url(#arrow-practice)" />
+          <line class="edge dashed" x1="845" y1="130" x2="845" y2="160" marker-end="url(#arrow-practice)" />
+
+          <rect class="node-green" x="210" y="260" width="580" height="46" rx="10" />
+          <text class="txt" x="500" y="289" text-anchor="middle">退出登录 / 改密 / 风险事件：撤销 refreshToken、令牌家族或 Session</text>
+        </svg>
+        <figcaption>把“传输安全、凭证安全、权限决策、可撤销性”分层处理，比单选一种机制更稳健。</figcaption>
+      </figure>
+
+      <ol class="steps">
+        <li><strong>全站 HTTPS：</strong>HSTS、重定向 HTTP、证书自动续期；登录接口绝不裸奔。</li>
+        <li><strong>认证中心统一发凭证：</strong>登录成功后签发短期 accessToken 与可轮换 refreshToken。</li>
+        <li><strong>浏览器优先 HttpOnly Cookie：</strong>refreshToken 放 HttpOnly + Secure Cookie；accessToken 可放内存，或同样放安全 Cookie。</li>
+        <li><strong>网关统一验票：</strong>验证签名、exp、iss、aud、alg、kid；把可信身份上下文传给下游服务。</li>
+        <li><strong>业务服务做最终鉴权：</strong>不要只看「有 Token」，要校验角色、scope、资源归属和租户边界。</li>
+        <li><strong>保留撤销能力：</strong>Session 删除、refreshToken 家族吊销、tokenVersion、jti 黑名单至少选一种。</li>
+        <li><strong>完整审计：</strong>记录登录、刷新、失败、越权、退出、强制下线等关键事件。</li>
+      </ol>
+
+      <div class="callout ok">
+        <strong>401 与 403 的区别：</strong><code>401 Unauthorized</code> 表示“未认证/凭证无效”，前端应引导重新登录或刷新 Token；<code>403 Forbidden</code> 表示“已认证但没有权限”，应提示无权限而不是无限刷新。
+      </div>
+    </section>
+
+    <section id="risks">
+      <h2>8. 常见攻击与防护清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>攻击 / 风险</th>
+              <th>会发生什么</th>
+              <th>防护</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>中间人攻击</td>
+              <td>明文 HTTP 泄露密码、Cookie、Token</td>
+              <td>全站 HTTPS、HSTS、证书校验，生产环境不要跳过验证</td>
+            </tr>
+            <tr>
+              <td>撞库 / 暴力破解</td>
+              <td>用泄露密码批量试登录</td>
+              <td>慢哈希加盐、限流、验证码、风险识别、MFA</td>
+            </tr>
+            <tr>
+              <td>XSS</td>
+              <td>脚本读取 localStorage Token 或页面数据</td>
+              <td>输出编码、CSP、HttpOnly Cookie、避免把 Token 写进 HTML</td>
+            </tr>
+            <tr>
+              <td>CSRF</td>
+              <td>跨站页面诱导浏览器自动带 Cookie 发写请求</td>
+              <td>SameSite、CSRF Token、校验 Origin/Referer、关键操作二次确认</td>
+            </tr>
+            <tr>
+              <td>Session Fixation</td>
+              <td>攻击者提前知道 SessionId，诱导用户用它登录</td>
+              <td>登录成功后重新生成 SessionId，注销时彻底销毁</td>
+            </tr>
+            <tr>
+              <td>JWT alg:none / 算法混淆</td>
+              <td>伪造签名绕过校验</td>
+              <td>算法白名单、显式指定算法、拒绝 none、严格区分 HS/RS 密钥</td>
+            </tr>
+            <tr>
+              <td>JWT 重放</td>
+              <td>偷到 Token 后在有效期内反复使用</td>
+              <td>短 exp、jti、HTTPS、绑定设备/指纹、异常检测、及时轮换</td>
+            </tr>
+            <tr>
+              <td>越权访问 IDOR</td>
+              <td>改 URL 中的 id 就能看别人的数据</td>
+              <td>资源归属校验、租户隔离、服务端强制鉴权</td>
+            </tr>
+            <tr>
+              <td>Cookie 作用域过宽</td>
+              <td>子域或路径共享导致泄露面扩大</td>
+              <td>收紧 Domain/Path，优先 <code>__Host-</code> 前缀</td>
+            </tr>
+            <tr>
+              <td>日志泄露</td>
+              <td>日志打印 Token、Cookie、密码</td>
+              <td>脱敏、禁止记录凭证、访问控制与日志 retention 策略</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>落地检查清单</h3>
+      <div class="grid cols-2">
+        <div class="mini">
+          <span class="kicker">登录与凭证</span>
+          <strong>必须做</strong>
+          <p>
+            <span class="badge green">HTTPS</span>
+            <span class="badge green">慢哈希加盐</span>
+            <span class="badge green">登录后轮换 SessionId</span>
+            <span class="badge green">HttpOnly + Secure</span>
+            <span class="badge green">短 exp</span>
+            <span class="badge green">MFA</span>
+          </p>
+        </div>
+        <div class="mini">
+          <span class="kicker">鉴权与运维</span>
+          <strong>必须做</strong>
+          <p>
+            <span class="badge green">最小权限</span>
+            <span class="badge green">资源级校验</span>
+            <span class="badge green">限流</span>
+            <span class="badge green">审计日志</span>
+            <span class="badge green">密钥轮换</span>
+            <span class="badge green">凭证撤销</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="myths">
+      <h2>9. 常见误区与自测</h2>
+      <details>
+        <summary>误区一：JWT 是加密的，所以可以放敏感信息</summary>
+        <p>错。常见 JWT 是 JWS，只是“签名 + Base64URL 编码”，任何拿到 Token 的人都能解码查看 payload。要加密需使用 JWE，但仍不建议把密码、身份证号等放进 Token。</p>
+      </details>
+      <details>
+        <summary>误区二：用了 HTTPS 就不需要鉴权</summary>
+        <p>错。HTTPS 保护传输通道，不判断用户是谁、能做什么。公网 API 仍然需要认证、授权、限流和审计。</p>
+      </details>
+      <details>
+        <summary>误区三：Cookie 就是 Session，Session 就是 JWT</summary>
+        <p>错。Cookie 是浏览器存储与自动携带的机制；Session 是服务端保存状态；JWT 是一种自包含签名声明。它们可以组合，但不是同义词。</p>
+      </details>
+      <details>
+        <summary>误区四：验签成功就等于有权限</summary>
+        <p>错。验签只说明 Token 未被篡改且来自可信发行方。权限还要看 roles、scope、资源归属、租户、用户状态和业务规则。</p>
+      </details>
+      <details>
+        <summary>误区五：客户端证书和服务器证书是一回事</summary>
+        <p>服务器证书用于客户端确认服务器身份；客户端证书 mTLS 用于服务器确认客户端身份。后者需要在 TLS 握手中要求客户端也出示证书并做校验。</p>
+      </details>
+
+      <h3>快速自测</h3>
+      <details>
+        <summary>1. 用户改了密码，为什么旧 JWT 可能还能用？</summary>
+        <p>因为无状态 JWT 在 exp 之前仍然有效，服务端若不检查用户状态、tokenVersion 或撤销列表，就无法感知密码已改。应在改密、禁用、风险事件时主动吊销凭证，并让 accessToken 保持短有效期。</p>
+      </details>
+      <details>
+        <summary>2. 为什么 Session Cookie 要开 HttpOnly？</summary>
+        <p>这样页面脚本无法读取 Cookie，即使出现 XSS，攻击者也更难直接偷走会话凭证。但 HttpOnly 不能阻止 CSRF，因为浏览器仍会自动发送 Cookie。</p>
+      </details>
+      <details>
+        <summary>3. 401 和 403 分别怎么处理？</summary>
+        <p>401：凭证缺失/无效/过期，前端可尝试刷新 Token，失败后跳登录。403：身份有效但权限不足，应提示用户无权限，不应反复刷新或跳登录。</p>
+      </details>
+      <details>
+        <summary>4. refreshToken 为什么要轮换？</summary>
+        <p>降低长期凭证泄露后的可用窗口，并通过旧令牌重用检测发现盗用。建议 refreshToken 只用于刷新接口，绑定 HttpOnly Cookie，并维护令牌家族状态。</p>
+      </details>
+      <details>
+        <summary>5. 网关验了 JWT，业务服务还需要鉴权吗？</summary>
+        <p>需要。网关通常做统一认证和粗粒度校验；业务服务必须做资源级鉴权，例如“这个订单是否属于当前用户”“当前租户是否允许访问”。</p>
+      </details>
+
+      <div class="callout">
+        <strong>最后总结：</strong>把证书看作“安全通道和身份背书”，把登录看作“认证并开始一段可信会话”，把 Cookie/Session 和 JWT 看作“携带凭证的方式”，把鉴权看作“每次访问都要做的权限判断”。理解这条链路，绝大多数安全设计问题都能拆开分析。
+      </div>
+    </section>
+
+    <footer class="footer">
+      本页为自包含 HTML，无外部依赖，可直接用浏览器打开或打印为 PDF。示例中的域名、密钥与令牌均为演示用途。
+    </footer>
+  </main>
+</div>
+
+<script>
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } finally { area.remove(); }
+    return Promise.resolve();
+  }
+
+  document.querySelectorAll(".codebox .copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const code = button.parentElement.querySelector("code");
+      if (!code) return;
+      copyText(code.innerText).then(function () {
+        const old = button.textContent;
+        button.textContent = "已复制";
+        setTimeout(function () { button.textContent = old; }, 1200);
+      });
+    });
+  });
+
+  const links = Array.from(document.querySelectorAll("#nav a"));
+  const sections = links
+    .map(function (link) { return document.querySelector(link.getAttribute("href")); })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) {
+          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px", threshold: 0 });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+</script>
+</body>
+</html>

@@ -16,4 +16,12 @@ public interface StockDailyMapper extends BaseMapper<StockDaily> {
      * @return 去重后的股票代码数量
      */
     int countDistinctStockCodeByTradeDates(@Param("dates") List<LocalDate> dates);
+
+    /**
+     * 查询给定交易日期集合内、有行情记录的所有股票代码。
+     *
+     * @param dates 交易日期列表
+     * @return 去重后的股票代码列表
+     */
+    List<String> selectDistinctStockCodeByTradeDates(@Param("dates") List<LocalDate> dates);
 }

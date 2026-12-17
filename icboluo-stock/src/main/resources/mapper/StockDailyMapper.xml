@@ -11,5 +11,15 @@
         </foreach>
     </select>
 
+    <select id="selectDistinctStockCodeByTradeDates" resultType="string">
+        SELECT DISTINCT stock_code
+        FROM stock_daily
+        WHERE trade_date IN
+        <foreach collection="dates" item="d" open="(" separator="," close=")">
+            #{d}
+        </foreach>
+        ORDER BY stock_code
+    </select>
+
 </mapper>
 

@@ -37,6 +37,15 @@ public interface StockQuoteService {
     List<StockChartVo> getPlayerCharts(Integer seasonId, String playerName);
 
     /**
+     * 获取某玩家在某赛季全部股票的走势图数据（含未交易的股票）
+     *
+     * @param seasonId   赛季ID
+     * @param playerName 玩家名称
+     * @return 多只股票走势图数据列表
+     */
+    List<StockChartVo> getAllStockCharts(Integer seasonId, String playerName);
+
+    /**
      * 获取某玩家在某赛季交易过的股票代码列表
      *
      * @param seasonId   赛季ID

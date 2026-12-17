@@ -102,3 +102,16 @@ Weak Reference
 Phantom Reference(虚引用)
 
 Final Reference(终结器引用)
+
+## jvm
+
+jvm 就是java里面的小工具
+
+jdk命令行工具都是j开头的
+
+https://github.com/Snailclimb/JavaGuide/blob/main/docs/java/jvm/jdk-monitoring-and-troubleshooting-tools.md
+
+j stack
+生成虚拟机当前时刻的线程快照   Stack Trace for Java   java 栈跟踪
+
+j console 可视化工具

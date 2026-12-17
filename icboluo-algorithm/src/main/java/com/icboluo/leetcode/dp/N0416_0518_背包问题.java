@@ -1,16 +1,19 @@
 package com.icboluo.leetcode.dp;
 
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 
 /**
  * @author icboluo
  * @since 2023-09-18 0:25
  */
-public class N0416_0518_背包问题 {
+class N0416_0518_背包问题 {
+    @Test
     public void test() {
-        System.out.println(test1(new int[] {2, 1, 3}, new int[] {4, 2, 3}, 5));
-        System.out.println(canPartition(new int[] {1, 5, 11, 5}));
-        System.out.println(change(5, new int[] {1, 2, 5}));
+        System.out.println(test1(new int[]{2, 1, 3}, new int[]{4, 2, 3}, 5));
+        System.out.println(canPartition(new int[]{1, 5, 11, 5}));
+        System.out.println(change(5, new int[]{1, 2, 5}));
     }
 
     /**
@@ -21,7 +24,7 @@ public class N0416_0518_背包问题 {
      * <p>这个解法类似于floyd算法，做累加，将每种组合情况均累加到dp中即可
      *
      * @param weight 第i个物品的重量
-     * @param val 第i个物品的价值
+     * @param val    第i个物品的价值
      * @param target 总质量
      */
     public int test1(int[] weight, int[] val, int target) {

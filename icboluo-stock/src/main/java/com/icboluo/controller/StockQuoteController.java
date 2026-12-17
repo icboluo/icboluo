@@ -47,6 +47,14 @@ public class StockQuoteController {
     }
 
     /**
+     * 查询某玩家赛季全部股票的走势图数据（含未交易股票）
+     */
+    @PostMapping("allCharts")
+    public List<StockChartVo> allCharts(@RequestBody @Valid AccountQueryCo co) {
+        return stockQuoteService.getAllStockCharts(co.getSeasonId(), co.getPlayerName());
+    }
+
+    /**
      * 查询某玩家交易过的股票代码列表
      */
     @PostMapping("tradedStockCodes")
