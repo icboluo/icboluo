@@ -1,0 +1,7 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: cert-a
+cert-b:
+  base-url: https://localhost:8443

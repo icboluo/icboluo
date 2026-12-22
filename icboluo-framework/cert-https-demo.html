@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cert-a / cert-b HTTPS 调用 Demo 说明</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --code-bg: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+  }
+  .layout { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  header h1 { margin: 0 0 8px; font-size: 26px; }
+  header p { margin: 0; opacity: .9; font-size: 14px; }
+  nav {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 24px;
+  }
+  nav a {
+    color: var(--blue); text-decoration: none; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; background: var(--blue-bg);
+  }
+  nav a:hover { background: #dbeafe; }
+  section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 28px; margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 14px; font-size: 19px; border-left: 4px solid var(--blue); padding-left: 12px; }
+  h3 { margin: 20px 0 8px; font-size: 15px; color: #374151; }
+  p { margin: 8px 0; font-size: 14px; }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 12.5px;
+    background: #f1f5f9; color: #b91c1c; padding: 2px 6px; border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 8px;
+    padding: 16px 18px; overflow-x: auto; font-size: 12.5px; line-height: 1.6;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+  th { background: #f8fafc; font-weight: 600; }
+  .figure { margin: 16px 0; text-align: center; }
+  .figure svg { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; background: #fbfdff; }
+  .caption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .note {
+    background: var(--amber-bg); border: 1px solid #fcd34d; border-left: 4px solid var(--amber);
+    border-radius: 8px; padding: 12px 16px; font-size: 13.5px; margin: 14px 0;
+  }
+  .tip {
+    background: var(--green-bg); border: 1px solid #a7f3d0; border-left: 4px solid var(--green);
+    border-radius: 8px; padding: 12px 16px; font-size: 13.5px; margin: 14px 0;
+  }
+  .tag {
+    display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    margin-right: 6px; font-weight: 600;
+  }
+  .tag-blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .tag-amber { background: var(--amber-bg); color: var(--amber); }
+  ul, ol { font-size: 14px; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .file-tree {
+    font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.8;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<header>
+  <h1>cert-a → cert-b：HTTPS 调用 Demo</h1>
+  <p>基于 Spring Boot 4.1 + JDK HttpClient + 自签名 PEM 证书，实现客户端证书校验的 HTTPS 调用</p>
+</header>
+
+<nav>
+  <a href="#overview">1. 模块概览</a>
+  <a href="#architecture">2. 架构图例</a>
+  <a href="#tls-flow">3. TLS 认证流程</a>
+  <a href="#cert">4. 证书说明</a>
+  <a href="#code">5. 关键配置与代码</a>
+  <a href="#run">6. 运行与验证</a>
+  <a href="#faq">7. 常见问题与扩展</a>
+</nav>
+
+<section id="overview">
+  <h2>1. 模块概览</h2>
+  <p>在 <code>icboluo-framework</code> 下新增两个独立可运行的 Spring Boot 服务：<code>cert-a</code> 作为调用方，<code>cert-b</code> 作为 HTTPS 服务提供方。两者不依赖 Nacos、数据库等外部组件，开箱即跑。</p>
+  <table>
+    <tr><th>模块</th><th>角色</th><th>端口 / 协议</th><th>核心职责</th></tr>
+    <tr><td><code>cert-b</code></td><td><span class="tag tag-green">HTTPS 服务端</span></td><td><code>8443 / HTTPS</code></td><td>加载 PEM 证书与私钥，提供 <code>GET /cert-b/hello</code></td></tr>
+    <tr><td><code>cert-a</code></td><td><span class="tag tag-blue">HTTPS 客户端</span></td><td><code>8081 / HTTP</code></td><td>用信任库校验 cert-b 证书，通过 HTTPS 调用 cert-b</td></tr>
+  </table>
+
+  <h3>目录结构</h3>
+  <div class="file-tree">
+icboluo-framework/
+├── pom.xml                         # 注册 cert-a、cert-b 子模块
+├── cert-https-demo.html            # 本文档
+├── cert-a/
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/com/icboluo/cert/a/
+│       │   ├── CertAApplication.java
+│       │   ├── HttpsClientConfig.java      # 由 cert-b.crt 构造 TrustStore / SSLContext
+│       │   └── CertAController.java        # GET /cert-a/call 发起 HTTPS 调用
+│       └── resources/
+│           ├── application.yml             # cert-b.base-url=https://localhost:8443
+│           └── certs/cert-b.crt            # 信任的服务端证书副本
+└── cert-b/
+    ├── pom.xml
+    └── src/main/
+        ├── java/com/icboluo/cert/b/
+        │   ├── CertBApplication.java
+        │   └── CertBController.java        # GET /cert-b/hello
+        └── resources/
+            ├── application.yml             # server.ssl.* 开启 HTTPS
+            └── certs/
+                ├── cert-b.crt              # 自签名证书（公钥）
+                └── cert-b.key              # 私钥（PKCS#8 PEM）
+  </div>
+</section>
+
+<section id="architecture">
+  <h2>2. 架构图例</h2>
+  <div class="figure">
+    <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="cert-a 通过 HTTPS 调用 cert-b 架构图">
+      <defs>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+        </marker>
+        <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/>
+        </marker>
+      </defs>
+
+      <text x="450" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">cert-a 通过 HTTPS 调用 cert-b（单向 TLS 认证）</text>
+
+      <!-- cert-a 卡片 -->
+      <rect x="40" y="70" width="250" height="165" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <rect x="40" y="70" width="250" height="38" rx="12" fill="#2563eb"/>
+      <rect x="40" y="96" width="250" height="12" fill="#2563eb"/>
+      <text x="165" y="95" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">cert-a · 调用方</text>
+      <text x="60" y="132" font-size="13" fill="#1e3a8a">HTTP 服务端口：8081</text>
+      <text x="60" y="156" font-size="13" fill="#374151">JDK HttpClient + SSLContext</text>
+      <text x="60" y="180" font-size="13" fill="#374151">TrustStore 只信任 cert-b.crt</text>
+      <rect x="60" y="196" width="210" height="26" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+      <text x="165" y="214" text-anchor="middle" font-size="12" fill="#1d4ed8" font-family="Consolas, monospace">GET /cert-a/call?name=...</text>
+
+      <!-- 中间 HTTPS 通道 -->
+      <rect x="332" y="112" width="236" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+      <text x="450" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="#059669">HTTPS · TLSv1.3</text>
+      <text x="450" y="162" text-anchor="middle" font-size="12" fill="#475569">加密传输 + 服务端证书校验</text>
+      <line x1="290" y1="150" x2="332" y2="150" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+      <line x1="610" y1="150" x2="568" y2="150" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)"/>
+      <text x="450" y="95" text-anchor="middle" font-size="12" fill="#2563eb">请求：GET /cert-b/hello?name=icboluo</text>
+      <text x="450" y="210" text-anchor="middle" font-size="12" fill="#059669">响应：JSON（Hello, icboluo）</text>
+
+      <!-- cert-b 卡片 -->
+      <rect x="610" y="70" width="250" height="165" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+      <rect x="610" y="70" width="250" height="38" rx="12" fill="#059669"/>
+      <rect x="610" y="96" width="250" height="12" fill="#059669"/>
+      <text x="735" y="95" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">cert-b · 服务端</text>
+      <text x="630" y="132" font-size="13" fill="#065f46">HTTPS 服务端口：8443</text>
+      <text x="630" y="156" font-size="13" fill="#374151">server.ssl.certificate</text>
+      <text x="630" y="180" font-size="13" fill="#374151">server.ssl.certificate-private-key</text>
+      <rect x="630" y="196" width="210" height="26" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+      <text x="735" y="214" text-anchor="middle" font-size="12" fill="#047857" font-family="Consolas, monospace">GET /cert-b/hello?name=...</text>
+
+      <!-- 证书信任关系 -->
+      <path d="M 735 235 L 735 285 L 165 285 L 165 235" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+      <rect x="330" y="268" width="240" height="30" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="450" y="288" text-anchor="middle" font-size="12.5" fill="#92400e">同一份自签名证书 cert-b.crt（信任锚）</text>
+      <text x="450" y="325" text-anchor="middle" font-size="12" fill="#6b7280">CN=cert-b · SAN: DNS:localhost, IP:127.0.0.1 · 仅用于本地演示</text>
+    </svg>
+    <div class="caption">图 1：模块调用关系与证书信任关系。cert-a 将 cert-b 的自签名证书加入信任库，从而可验证服务端身份，而非跳过校验。</div>
+  </div>
+</section>
+
+<section id="tls-flow">
+  <h2>3. TLS 认证流程</h2>
+  <p>本 Demo 采用<strong>单向认证</strong>（只验证服务端证书）：客户端校验 cert-b 出示的证书是否由自己信任的 <code>cert-b.crt</code> 签发、域名/SAN 是否匹配、是否在有效期内，随后协商会话密钥并加密传输 HTTP 报文。</p>
+  <div class="figure">
+    <svg viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TLS 单向认证与 HTTPS 请求时序图">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+        </marker>
+      </defs>
+
+      <rect x="35" y="20" width="180" height="42" rx="8" fill="#2563eb"/>
+      <text x="125" y="47" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">cert-a（客户端）</text>
+      <rect x="685" y="20" width="180" height="42" rx="8" fill="#059669"/>
+      <text x="775" y="47" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">cert-b（服务端）</text>
+
+      <line x1="125" y1="62" x2="125" y2="440" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+      <line x1="775" y1="62" x2="775" y2="440" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+
+      <!-- 步骤 1 -->
+      <line x1="125" y1="95" x2="775" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="87" text-anchor="middle" font-size="13" fill="#1f2937">1. ClientHello（TLS 版本、加密套件）</text>
+
+      <!-- 步骤 2 -->
+      <line x1="775" y1="145" x2="125" y2="145" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="137" text-anchor="middle" font-size="13" fill="#1f2937">2. ServerHello + Certificate（cert-b.crt 自签名证书）</text>
+
+      <!-- 步骤 3 本地校验 -->
+      <rect x="30" y="165" width="190" height="58" rx="8" fill="#fffbeb" stroke="#d97706"/>
+      <text x="125" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">3. 本地校验证书</text>
+      <text x="125" y="208" text-anchor="middle" font-size="11.5" fill="#92400e">信任链 / SAN 域名 / 有效期</text>
+
+      <!-- 步骤 4 -->
+      <line x1="125" y1="255" x2="775" y2="255" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="247" text-anchor="middle" font-size="13" fill="#1f2937">4. 密钥交换（ECDHE）+ Finished</text>
+
+      <!-- 步骤 5 -->
+      <line x1="775" y1="305" x2="125" y2="305" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="297" text-anchor="middle" font-size="13" fill="#065f46">5. Finished → TLSv1.3 握手完成，建立加密通道</text>
+
+      <!-- 步骤 6 -->
+      <line x1="125" y1="360" x2="775" y2="360" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="352" text-anchor="middle" font-size="13" fill="#1d4ed8">6. 加密 HTTP 请求：GET /cert-b/hello?name=icboluo</text>
+
+      <!-- 步骤 7 -->
+      <line x1="775" y1="415" x2="125" y2="415" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="450" y="407" text-anchor="middle" font-size="13" fill="#065f46">7. 加密 HTTP 响应：200 OK + JSON</text>
+    </svg>
+    <div class="caption">图 2：单向 TLS 认证与 HTTPS 通信流程。第 3 步由 cert-a 的 <code>TrustManagerFactory</code> 自动完成，校验失败则连接直接中止。</div>
+  </div>
+  <div class="tip">
+    <strong>为什么不用跳过证书校验？</strong> Demo 使用自签名证书，若客户端直接访问 <code>https://localhost:8443</code> 会报 <code>PKIX path building failed</code>。正确做法是把该证书加入客户端信任库（本例做法），而不是安装信任全部证书的 <code>TrustManager</code>。
+  </div>
+</section>
+
+<section id="cert">
+  <h2>4. 证书说明</h2>
+  <table>
+    <tr><th>属性</th><th>值</th></tr>
+    <tr><td>格式</td><td>PEM 文本（证书 X.509、私钥 PKCS#8）</td></tr>
+    <tr><td>算法</td><td>RSA 2048 / SHA384withRSA，自签名</td></tr>
+    <tr><td>Subject</td><td><code>CN=cert-b, OU=icboluo, O=icboluo, L=local, ST=local, C=CN</code></td></tr>
+    <tr><td>SAN</td><td><code>DNS:localhost</code>、<code>IP:127.0.0.1</code>（必须覆盖请求主机名，否则主机名校验失败）</td></tr>
+    <tr><td>有效期</td><td>2026-12-23 ~ 2036-12-20</td></tr>
+    <tr><td>部署位置</td><td>cert-b：<code>cert-b.crt</code> + <code>cert-b.key</code>；cert-a：<code>cert-b.crt</code>（仅信任该证书）</td></tr>
+  </table>
+  <h3>如需重新生成证书</h3>
+  <pre><code># 1. 用 JDK keytool 生成带 SAN 的 PKCS12 自签名证书
+keytool -genkeypair -alias cert-b -keyalg RSA -keysize 2048 -validity 3650 ^
+  -dname "CN=cert-b, OU=icboluo, O=icboluo, L=local, ST=local, C=CN" ^
+  -ext "SAN=dns:localhost,ip:127.0.0.1" ^
+  -keystore cert-b.p12 -storetype PKCS12 -storepass changeit -keypass changeit -noprompt
+
+# 2. 从 PKCS12 导出 PEM 格式的 cert-b.crt 与 cert-b.key（PKCS#8）
+#    keytool 不直接导出私钥 PEM，可用 JDK KeyStore API 读取后 Base64 编码写出
+# 3. 将 cert-b.crt 分别放入：
+#    cert-b/src/main/resources/certs/（配合 cert-b.key）
+#    cert-a/src/main/resources/certs/（作为客户端信任证书）</code></pre>
+  <div class="note">
+    <strong>安全提示：</strong>仓库中的私钥为明文测试私钥，仅供本地 Demo 使用，切勿用于生产环境。生产应使用 CA 签发证书并通过密钥库/密钥管理服务保护私钥。
+  </div>
+</section>
+
+<section id="code">
+  <h2>5. 关键配置与代码</h2>
+
+  <h3>cert-b：开启 HTTPS（application.yml）</h3>
+  <pre><code>server:
+  port: 8443
+  ssl:
+    enabled: true
+    certificate: classpath:certs/cert-b.crt
+    certificate-private-key: classpath:certs/cert-b.key
+spring:
+  application:
+    name: cert-b</code></pre>
+  <p>Spring Boot 2.7+ 起原生支持 PEM 格式的 <code>server.ssl.certificate</code> 与 <code>server.ssl.certificate-private-key</code>，无需转换为 JKS/PKCS12。</p>
+
+  <h3>cert-a：构建只信任 cert-b 的 HttpClient</h3>
+  <pre><code>@Bean
+public X509Certificate certBCertificate() throws Exception {
+    try (InputStream in = new ClassPathResource("certs/cert-b.crt").getInputStream()) {
+        return (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(in);
+    }
+}
+
+@Bean
+public HttpClient httpsClient(X509Certificate certBCertificate) throws Exception {
+    KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
+    trustStore.load(null, null);
+    trustStore.setCertificateEntry("cert-b", certBCertificate);
+
+    TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+    tmf.init(trustStore);
+
+    SSLContext sslContext = SSLContext.getInstance("TLS");
+    sslContext.init(null, tmf.getTrustManagers(), null);
+
+    return HttpClient.newBuilder().sslContext(sslContext)
+            .connectTimeout(Duration.ofSeconds(5)).build();
+}</code></pre>
+
+  <h3>cert-a：发起 HTTPS 调用（CertAController）</h3>
+  <pre><code>@GetMapping("/call")
+public Map&lt;String, Object&gt; call(@RequestParam(defaultValue = "icboluo") String name) throws Exception {
+    String url = certBBaseUrl + "/cert-b/hello?name=" + URLEncoder.encode(name, StandardCharsets.UTF_8);
+    HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+            .timeout(Duration.ofSeconds(10)).GET().build();
+    HttpResponse&lt;String&gt; response = httpsClient.send(request, HttpResponse.BodyHandlers.ofString());
+    Map&lt;?, ?&gt; certBBody = objectMapper.readValue(response.body(), Map.class);
+    return Map.of(
+            "service", "cert-a",
+            "callUrl", url,
+            "tlsVersion", response.sslSession().map(s -&gt; s.getProtocol()).orElse("N/A"),
+            "trustedServerCertSubject", certBCertificate.getSubjectX500Principal().getName(),
+            "certBResponse", certBBody
+    );
+}</code></pre>
+  <p>其中 <code>cert-b.base-url</code> 配置在 cert-a 的 <code>application.yml</code> 中，默认 <code>https://localhost:8443</code>。</p>
+  <div class="note">
+    <strong>版本差异：</strong>本项目使用 Spring Boot 4.1，其 <code>spring-boot-starter-web</code> 内置的是 Jackson 3（<code>tools.jackson.databind.ObjectMapper</code>），与 Boot 3.x 的 <code>com.fasterxml.jackson.databind.ObjectMapper</code> 不同。
+  </div>
+</section>
+
+<section id="run">
+  <h2>6. 运行与验证</h2>
+  <h3>① 构建</h3>
+  <pre><code>mvn -f icboluo-framework/pom.xml -pl cert-a,cert-b -am install -DskipTests</code></pre>
+  <h3>② 先启动 cert-b，再启动 cert-a</h3>
+  <pre><code>java -jar icboluo-framework/cert-b/target/cert-b-0.0.1-SNAPSHOT.jar
+java -jar icboluo-framework/cert-a/target/cert-a-0.0.1-SNAPSHOT.jar</code></pre>
+  <p>或在 IDEA 中分别运行 <code>CertBApplication</code> 和 <code>CertAApplication</code>。</p>
+  <h3>③ 验证调用</h3>
+  <pre><code># 通过 cert-a 间接触发 HTTPS 调用
+curl "http://localhost:8081/cert-a/call?name=icboluo"
+
+# 直接访问 cert-b（浏览器/裸 curl 会因自签名证书不受信而报错，属预期行为）
+curl -k "https://localhost:8443/cert-b/hello?name=icboluo"</code></pre>
+  <h3>④ 预期响应</h3>
+  <pre><code>{
+  "callUrl": "https://localhost:8443/cert-b/hello?name=icboluo",
+  "tlsVersion": "TLSv1.3",
+  "service": "cert-a",
+  "trustedServerCertSubject": "CN=cert-b,OU=icboluo,O=icboluo,L=local,ST=local,C=CN",
+  "certBResponse": {
+    "service": "cert-b",
+    "serverPort": 8443,
+    "scheme": "https",
+    "secure": true,
+    "message": "Hello, icboluo (from HTTPS)"
+  }
+}</code></pre>
+  <div class="tip">
+    响应中的 <code>tlsVersion=TLSv1.3</code> 表示 TLS 握手成功，<code>scheme=https</code> 与 <code>secure=true</code> 由 cert-b 从 <code>HttpServletRequest</code> 读取，证明整条链路确实走的是 HTTPS。
+  </div>
+</section>
+
+<section id="faq">
+  <h2>7. 常见问题与扩展</h2>
+  <h3>常见问题</h3>
+  <table>
+    <tr><th>现象</th><th>原因与处理</th></tr>
+    <tr><td><code>PKIX path building failed</code></td><td>客户端未信任服务端证书；确认 <code>cert-a/src/main/resources/certs/cert-b.crt</code> 与 cert-b 使用的证书一致</td></tr>
+    <tr><td><code>No subject alternative names matching ...</code></td><td>请求域名未包含在证书 SAN 中；本证书支持 <code>localhost</code> 与 <code>127.0.0.1</code>，改用其他域名需重新签发证书</td></tr>
+    <tr><td>cert-b 启动报私钥格式错误</td><td>确认 <code>cert-b.key</code> 为 PKCS#8（<code>BEGIN PRIVATE KEY</code>）且与 <code>cert-b.crt</code> 配对</td></tr>
+  </table>
+
+  <h3>扩展为双向认证（mTLS）</h3>
+  <ol>
+    <li>再生成一份客户端证书 <code>cert-a.crt / cert-a.key</code>，cert-a 配置带客户端证书的 <code>SSLContext</code>（<code>KeyManagerFactory</code>）。</li>
+    <li>cert-b 的 <code>application.yml</code> 增加 <code>server.ssl.trust-certificate: classpath:certs/cert-a.crt</code> 与 <code>server.ssl.client-auth: need</code>。</li>
+    <li>cert-b 可通过 <code>HttpServletRequest</code> 的 <code>javax.servlet.request.X509Certificate</code> 属性获取客户端证书身份。</li>
+  </ol>
+</section>
+
+</div>
+</body>
+</html>

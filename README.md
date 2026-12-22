@@ -29,7 +29,8 @@ Here are some ideas to get you started:
 ## document
 
 [sql文件](document/sql)\
-[IDEA settings](document/settings.zip)
+[IDEA settings](document/settings.zip)\
+[Java 面试题](document/java-interview-questions.html)
 
 ### 项目更新了LeetCode中的一些算法解法
 

@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Java 系列面试题 · 最新考点速查</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121a30;
+      --panel: #151f38;
+      --panel-2: #1b2745;
+      --line: #2b3a60;
+      --text: #e8edf8;
+      --muted: #9babca;
+      --brand: #6ea8fe;
+      --brand-2: #9b8cff;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --cyan: #22d3ee;
+      --radius: 16px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(110, 168, 254, .16), transparent 28rem),
+        radial-gradient(circle at 88% 16%, rgba(155, 140, 255, .14), transparent 26rem),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+    code {
+      background: rgba(110, 168, 254, .12);
+      color: #cfe0ff;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: .92em;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 16px;
+      overflow: auto;
+      background: #080d1b;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #d8e4fb;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 258px minmax(0, 1fr);
+      gap: 32px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 28px 80px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 18px;
+      background: rgba(21, 31, 56, .82);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+    .sidebar h2 { margin: 0 0 4px; font-size: 17px; }
+    .sidebar .sub { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .search {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--text);
+      background: #0d1428;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(110, 168, 254, .12); }
+    .sidebar nav { margin-top: 14px; }
+    .sidebar nav a {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 3px;
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 13px;
+      border-left: 2px solid transparent;
+    }
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      color: var(--text);
+      background: rgba(110, 168, 254, .12);
+      border-left-color: var(--brand);
+      text-decoration: none;
+    }
+    .sidebar nav a span { color: var(--muted); font-size: 11px; }
+    .progress-box {
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(74, 222, 128, .06);
+      border: 1px solid rgba(74, 222, 128, .22);
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .progress-box strong { color: var(--green); }
+    .bar { height: 6px; margin-top: 8px; background: #0d1428; border-radius: 99px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width .2s; }
+
+    main { min-width: 0; }
+    .hero {
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(110, 168, 254, .16), rgba(155, 140, 255, .10));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.25; }
+    .hero p { margin: 0 0 16px; color: var(--muted); max-width: 920px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #cfe0ff;
+      background: rgba(110, 168, 254, .12);
+      border: 1px solid rgba(110, 168, 254, .28);
+      border-radius: 99px;
+    }
+    .tag.hot { color: #ffe4a3; background: rgba(251, 191, 36, .10); border-color: rgba(251, 191, 36, .30); }
+    .tag.new { color: #b9f6d0; background: rgba(74, 222, 128, .10); border-color: rgba(74, 222, 128, .30); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 8px;
+      padding: 14px 16px;
+      background: rgba(21, 31, 56, .72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .chip {
+      padding: 6px 12px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .chip:hover { color: var(--text); border-color: var(--brand); }
+    .chip.active { color: #fff; background: var(--brand); border-color: var(--brand); }
+    .btn {
+      padding: 7px 12px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn:hover { border-color: var(--brand); }
+    .count { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+    .category { margin-top: 34px; scroll-margin-top: 20px; }
+    .category > h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+    .category > h2 small { color: var(--muted); font-size: 12px; font-weight: normal; }
+
+    details.qa {
+      margin-bottom: 10px;
+      background: rgba(21, 31, 56, .78);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    details.qa[open] { border-color: rgba(110, 168, 254, .5); box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
+    details.qa summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+    }
+    details.qa summary::-webkit-details-marker { display: none; }
+    details.qa summary::before {
+      content: "+";
+      flex: 0 0 22px;
+      height: 22px;
+      line-height: 20px;
+      text-align: center;
+      color: var(--brand);
+      border: 1px solid rgba(110, 168, 254, .45);
+      border-radius: 7px;
+      font-weight: 700;
+    }
+    details.qa[open] summary::before { content: "−"; }
+    .q-title { flex: 1; }
+    .q-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .q-meta span {
+      padding: 1px 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .04);
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: normal;
+    }
+    .answer { padding: 0 16px 16px 48px; color: #dbe5f7; font-size: 14px; }
+    .answer ul, .answer ol { margin: 8px 0; padding-left: 22px; }
+    .answer li { margin: 4px 0; }
+    .answer .lead {
+      margin: 8px 0;
+      padding: 10px 12px;
+      color: #eaf1ff;
+      background: rgba(110, 168, 254, .08);
+      border-left: 3px solid var(--brand);
+      border-radius: 8px;
+    }
+    .answer .ask {
+      margin-top: 12px;
+      color: #ffe4a3;
+      font-size: 13px;
+    }
+    .mastered {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mastered input { accent-color: var(--green); }
+    details.qa.done summary { opacity: .68; }
+    details.qa.done summary::before { color: var(--green); border-color: var(--green); }
+
+    .note {
+      margin-top: 34px;
+      padding: 18px;
+      background: rgba(251, 191, 36, .06);
+      border: 1px solid rgba(251, 191, 36, .25);
+      border-radius: 14px;
+      font-size: 13px;
+      color: #f6dfb0;
+    }
+    .note h3 { margin: 0 0 6px; font-size: 15px; color: #ffe4a3; }
+    footer { margin-top: 30px; color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding: 18px; }
+      .sidebar { position: static; max-height: none; }
+      .answer { padding-left: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Java 面试题导航</h2>
+    <p class="sub">更新于 2026-12-23 · 点击题目展开答案</p>
+    <input id="search" class="search" type="search" placeholder="搜索题目 / 关键词，如 虚拟线程" />
+    <nav id="nav">
+      <a href="#all" data-filter="all" class="active">全部题目 <span id="navAll">0</span></a>
+      <a href="#basic" data-filter="basic">Java 基础 <span>10</span></a>
+      <a href="#collection" data-filter="collection">集合框架 <span>7</span></a>
+      <a href="#concurrent" data-filter="concurrent">并发与 JMM <span>9</span></a>
+      <a href="#jvm" data-filter="jvm">JVM 与性能 <span>7</span></a>
+      <a href="#newfeatures" data-filter="newfeatures">新特性 <span>7</span></a>
+      <a href="#spring" data-filter="spring">Spring / Boot <span>8</span></a>
+      <a href="#db" data-filter="db">数据库 / ORM <span>7</span></a>
+      <a href="#redis" data-filter="redis">Redis / MQ <span>6</span></a>
+      <a href="#distributed" data-filter="distributed">分布式 / 微服务 <span>6</span></a>
+      <a href="#design" data-filter="design">系统设计 / 项目 <span>5</span></a>
+    </nav>
+    <div class="progress-box">
+      <div>掌握进度：<strong id="progressText">0 / 0</strong></div>
+      <div class="bar"><i id="progressBar"></i></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <h1>2026 Java 系列面试题</h1>
+      <p>面向 Java 后端面试的最新考点清单。答案建议按「结论 → 机制 → 边界 → 实践」四步回答，避免只背概念。重点覆盖 JDK 21/25、虚拟线程、Spring Boot 4、云原生与高并发场景。</p>
+      <div class="tags">
+        <span class="tag hot">JDK 21 LTS</span>
+        <span class="tag new">JDK 25 LTS</span>
+        <span class="tag new">虚拟线程</span>
+        <span class="tag new">ScopedValue</span>
+        <span class="tag">Spring Boot 4</span>
+        <span class="tag">GraalVM Native</span>
+        <span class="tag">JFR / 可观测性</span>
+        <span class="tag">MySQL / Redis / MQ</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="chip active" data-filter="all">全部</button>
+      <button class="chip" data-filter="basic">基础</button>
+      <button class="chip" data-filter="collection">集合</button>
+      <button class="chip" data-filter="concurrent">并发</button>
+      <button class="chip" data-filter="jvm">JVM</button>
+      <button class="chip" data-filter="newfeatures">新特性</button>
+      <button class="chip" data-filter="spring">Spring</button>
+      <button class="chip" data-filter="db">数据库</button>
+      <button class="chip" data-filter="redis">Redis/MQ</button>
+      <button class="chip" data-filter="distributed">分布式</button>
+      <button class="chip" data-filter="design">系统设计</button>
+      <button class="btn" id="expandAll">展开全部</button>
+      <button class="btn" id="collapseAll">收起全部</button>
+      <button class="btn" id="resetMastered">重置掌握记录</button>
+      <span class="count" id="visibleCount"></span>
+    </div>
+
+    <section class="category" id="basic" data-cat="basic">
+      <h2>一、Java 基础 <small>10 题</small></h2>
+
+      <details class="qa" data-id="basic-1">
+        <summary><span class="q-title">== 和 equals 有什么区别？为什么重写 equals 必须重写 hashCode？<span class="q-meta"><span>基础</span><span>高频</span><span>Integer 缓存</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：<code>==</code> 比较值（基本类型）或引用地址（对象）；<code>equals</code> 默认也是比较地址，通常需要重写为比较内容。重写 <code>equals</code> 不重写 <code>hashCode</code> 会破坏哈希表契约。</div>
+          <ul>
+            <li><code>Integer</code> 默认缓存 <code>-128 ~ 127</code>，所以 <code>Integer a=127,b=127; a==b</code> 为 true，128 则不一定。</li>
+            <li>契约：两个对象 <code>equals</code> 为 true，则 <code>hashCode</code> 必须相同；反之不要求。</li>
+            <li>不重写会导致 <code>HashMap</code>/<code>HashSet</code> 中出现「逻辑相等但被当成不同 key」的问题。</li>
+          </ul>
+          <pre><code>Integer a = 127, b = 127; // true，命中缓存
+Integer c = 128, d = 128; // false，各自新建对象</code></pre>
+          <div class="ask">追问：为什么 String 适合做 HashMap 的 key？——不可变，hashCode 缓存，哈希稳定。</div>
+          <label class="mastered"><input type="checkbox" data-id="basic-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-2">
+        <summary><span class="q-title">String、StringBuilder、StringBuffer 的区别？字符串常量池在哪里？<span class="q-meta"><span>String</span><span>JVM</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：String 不可变；StringBuilder 可变且非线程安全；StringBuffer 可变且方法加锁。常量池从 JDK 7 起移到堆中。</div>
+          <ul>
+            <li>不可变带来的好处：线程安全、可缓存 hashCode、可作为哈希容器 key、支持常量池复用。</li>
+            <li><code>"a" + "b"</code> 编译期折叠为 <code>"ab"</code>；变量拼接会调用 <code>StringBuilder</code>（JDK 9+ 也可用 invokedynamic 优化）。</li>
+            <li><code>new String("ab")</code> 至少创建一个对象；<code>"ab"</code> 可能已在常量池。</li>
+            <li><code>intern()</code> 返回常量池引用；大量动态字符串调用需谨慎，避免常量池膨胀。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-3">
+        <summary><span class="q-title">Exception 和 Error 有什么区别？finally 一定会执行吗？<span class="q-meta"><span>异常</span><span>try-with-resources</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Exception 可被捕获并恢复；Error 表示 JVM 级严重问题，通常不捕获。<code>finally</code> 在 JVM 退出前通常执行，但 <code>System.exit</code>、线程被强制停止、 JVM crash 时不执行。</div>
+          <ul>
+            <li>运行时异常（ unchecked ）：如 <code>NPE</code>、<code>IllegalArgumentException</code>，应通过编码避免。</li>
+            <li>受检异常：调用方必须处理或声明，适合可恢复的业务/IO 失败。</li>
+            <li><code>try-with-resources</code> 自动关闭资源；<code>finally</code> 的异常会覆盖 try 异常，而 TWR 会把异常放入 <code>suppressed</code>。</li>
+          </ul>
+          <pre><code>try (var in = new FileInputStream("a.txt")) {
+    // 自动 close()
+}</code></pre>
+          <div class="ask">追问：catch 住异常后只打印日志不抛出有什么风险？——调用方误以为成功，事务可能不会回滚。</div>
+          <label class="mastered"><input type="checkbox" data-id="basic-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-4">
+        <summary><span class="q-title">Java 泛型为什么有类型擦除？List&lt;String&gt; 能塞 Integer 吗？<span class="q-meta"><span>泛型</span><span>通配符</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：泛型是编译期语法糖，运行时被擦除为原始类型（有上界擦到上界，无上界擦到 Object），目的是兼容旧版本 JVM 和二进制。</div>
+          <ul>
+            <li>正常写法不能塞 Integer；可通过反射绕过泛型检查，但取出时会 ClassCastException。</li>
+            <li><code>? extends T</code> 生产者，只能取；<code>? super T</code> 消费者，只能存（PECS）。</li>
+            <li>不能 <code>new T()</code>、不能用泛型做 instanceof（除非 <code>List&lt;?&gt;</code>）。</li>
+            <li>方法重载：<code>foo(List&lt;String&gt;)</code> 与 <code>foo(List&lt;Integer&gt;)</code> 擦除后冲突，不能共存。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-5">
+        <summary><span class="q-title">final、finally、finalize 有什么区别？<span class="q-meta"><span>关键字</span><span>基础</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：三者只是名字像，没有语义关联。</div>
+          <ul>
+            <li><code>final</code>：修饰类不可继承、方法不可重写、变量引用不可变。</li>
+            <li><code>finally</code>：异常处理的兜底执行块。</li>
+            <li><code>finalize</code>：Object 的废弃钩子，JDK 9 起标记废弃，JDK 18 起逐步移除路径，不要用于资源释放。</li>
+          </ul>
+          <div class="ask">追问：为什么不用 finalize？——执行时机不确定、性能差、可能造成对象复活和 GC 停顿。</div>
+          <label class="mastered"><input type="checkbox" data-id="basic-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-6">
+        <summary><span class="q-title">Object 类有哪些方法？为什么 wait/notify 要配合 synchronized？<span class="q-meta"><span>Object</span><span>线程通信</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Object 提供 <code>equals</code>、<code>hashCode</code>、<code>toString</code>、<code>getClass</code>、<code>clone</code>、<code>finalize</code>、<code>wait</code>/<code>notify</code>/<code>notifyAll</code>。</div>
+          <ul>
+            <li><code>wait()</code> 会释放锁并进入等待队列；<code>Thread.sleep()</code> 不释放锁。</li>
+            <li>调用 <code>wait/notify</code> 前必须持有对象监视器，否则抛 <code>IllegalMonitorStateException</code>。</li>
+            <li>推荐用 <code>ReentrantLock + Condition</code> 或 <code>BlockingQueue</code>，可读性更好。</li>
+            <li>等待条件必须用 while 判断，防止虚假唤醒。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-7">
+        <summary><span class="q-title">Java 是值传递还是引用传递？<span class="q-meta"><span>易错</span><span>基础</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Java 只有值传递。对象传递的是「引用的副本」，所以可以修改对象内部状态，但不能让调用方的引用指向新对象。</div>
+          <pre><code>void change(User u) { u.setName("new"); }   // 调用方可见
+void reset(User u) { u = new User(); }      // 调用方不可见</code></pre>
+          <div class="ask">追问：String 作为参数为什么改不了？——String 不可变，任何修改都会产生新对象。</div>
+          <label class="mastered"><input type="checkbox" data-id="basic-7" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-8">
+        <summary><span class="q-title">重载（Overload）和重写（Override）的区别？<span class="q-meta"><span>面向对象</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：重载发生在编译期，看参数列表；重写发生在运行期，看对象实际类型。</div>
+          <ul>
+            <li>重载：同一类中同名不同参；返回值不同不能构成重载。</li>
+            <li>重写：方法名、参数、返回类型兼容（可协变）；访问权限不能更小，异常不能更宽。</li>
+            <li><code>@Override</code> 让编译器帮你检查重写是否正确。</li>
+            <li>父类中 <code>private</code>/<code>static</code>/<code>final</code> 方法不能被重写。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-8" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-9">
+        <summary><span class="q-title">抽象类与接口有什么区别？JDK 8/9 之后接口有哪些变化？<span class="q-meta"><span>OOP</span><span>默认方法</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：抽象类表达「是什么」（is-a，共享状态和模板），接口表达「能做什么」（can-do，能力契约）。Java 单继承、多实现。</div>
+          <ul>
+            <li>抽象类可有构造器、实例字段、普通方法和抽象方法；接口字段默认是 <code>public static final</code>。</li>
+            <li>JDK 8：接口支持 <code>default</code> 和 <code>static</code> 方法；JDK 9：支持 <code>private</code> 方法用于复用默认方法逻辑。</li>
+            <li>默认方法冲突必须显式重写；类方法优先于接口默认方法。</li>
+            <li>现代设计倾向「小接口 + 组合」，避免庞大抽象基类。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-9" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="basic-10">
+        <summary><span class="q-title">var 和 final 的区别？什么是 effectively final？<span class="q-meta"><span>局部变量</span><span>Lambda</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：<code>var</code> 是局部变量类型推断（Java 10），编译期确定类型，不是弱类型；<code>final</code> 表示不可重新赋值。</div>
+          <ul>
+            <li><code>var</code> 只能用于局部变量、for 循环变量、try-with-resources 资源变量；不能用于字段、方法参数、返回值。</li>
+            <li><code>var x;</code> 未初始化不能用；<code>var</code> 不能赋 null 字面量。</li>
+            <li>effectively final：局部变量只赋值一次，即使没写 final，也可被 Lambda / 匿名类捕获。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="basic-10" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="collection" data-cat="collection">
+      <h2>二、集合框架 <small>7 题</small></h2>
+
+      <details class="qa" data-id="collection-1">
+        <summary><span class="q-title">HashMap 的底层原理？JDK 7 和 JDK 8 有什么区别？<span class="q-meta"><span>HashMap</span><span>必问</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：JDK 8+ HashMap = 数组 + 链表 + 红黑树；默认容量 16，负载因子 0.75，阈值 12，扩容翻倍。</div>
+          <ul>
+            <li>寻址：<code>(n - 1) &amp; hash</code>，hash 通过对 hashCode 高 16 位扰动得到，降低低位碰撞。</li>
+            <li>链表长度 ≥ 8 且数组长度 ≥ 64 才树化；数组小于 64 时先扩容。</li>
+            <li>树退化：链表长度 ≤ 6 或扩容后拆链小于 6。</li>
+            <li>JDK 7：头插法 + 单链表，扩容时多线程可能造成环形链表；JDK 8：尾插法，避免死链但仍不安全。</li>
+            <li>并发场景用 <code>ConcurrentHashMap</code>，不要用 <code>Hashtable</code> 或 <code>Collections.synchronizedMap</code>。</li>
+          </ul>
+          <div class="ask">追问：为什么容量是 2 的幂？——保证 <code>(n-1)</code> 低位全 1，位与等价于取模且分布均匀。</div>
+          <label class="mastered"><input type="checkbox" data-id="collection-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-2">
+        <summary><span class="q-title">ConcurrentHashMap 如何保证并发安全？<span class="q-meta"><span>并发容器</span><span>CAS</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：JDK 8 的 CHM 使用「volatile 数组 + CAS + synchronized 锁桶头节点」，扩容时多线程协助迁移。</div>
+          <ul>
+            <li>初始化用 CAS 控制；put 时桶为空用 CAS 写入，桶非空锁住首节点。</li>
+            <li>读操作大多无锁，因为 Node 的 val/next 是 volatile。</li>
+            <li><code>size()</code> 通过 CounterCell 分段计数（类似 LongAdder），避免单一热点。</li>
+            <li>复合操作如 <code>computeIfAbsent</code> 是原子的，但回调里不要再修改同一个 key，可能死锁。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-3">
+        <summary><span class="q-title">ArrayList 和 LinkedList 怎么选？<span class="q-meta"><span>List</span><span>性能</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：绝大多数业务场景选 ArrayList；LinkedList 只在频繁头尾增删且不需要随机访问时有优势。</div>
+          <ul>
+            <li>ArrayList：连续数组，随机访问 O(1)，尾部添加均摊 O(1)，中间增删 O(n) 且涉及复制。</li>
+            <li>LinkedList：双向链表，头尾增删 O(1)，按索引访问 O(n)，每个节点额外前后指针，内存开销大。</li>
+            <li>ArrayList 扩容 1.5 倍；预估数据量可指定初始容量，减少扩容和复制。</li>
+            <li>LinkedList 也实现了 Queue/Deque，可作队列使用，但高并发下优先 ArrayBlockingQueue / LinkedBlockingQueue。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-4">
+        <summary><span class="q-title">HashSet、TreeSet、LinkedHashSet 的区别？<span class="q-meta"><span>Set</span><span>排序</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：HashSet 无序且最快；LinkedHashSet 保持插入顺序；TreeSet 按自然序/Comparator 排序。</div>
+          <ul>
+            <li>HashSet 底层是 HashMap，value 是固定 PRESENT 对象。</li>
+            <li>LinkedHashSet 底层是 LinkedHashMap，维护双向链表记录插入顺序。</li>
+            <li>TreeSet 底层是 TreeMap（红黑树），可 <code>first()</code>、<code>last()</code>、<code>subSet()</code>，复杂度 O(log n)。</li>
+            <li>放入 Set 的对象必须正确实现 equals/hashCode（TreeSet 用 Comparable/Comparator）。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-5">
+        <summary><span class="q-title">fail-fast 和 fail-safe 有什么区别？<span class="q-meta"><span>迭代器</span><span>ConcurrentModificationException</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：fail-fast 遍历时检测结构修改并抛 <code>ConcurrentModificationException</code>；fail-safe 基于副本或弱一致性迭代器，不抛异常但可能读到旧数据。</div>
+          <ul>
+            <li>ArrayList/HashMap 的迭代器是 fail-fast，通过 <code>modCount</code> 检测。</li>
+            <li>删除元素要用 <code>Iterator.remove()</code> 或 <code>removeIf</code>，不要在 foreach 中调用集合的 remove。</li>
+            <li>ConcurrentHashMap、CopyOnWriteArrayList 的迭代器是弱一致性的（fail-safe 思路）。</li>
+            <li>CopyOnWrite 写时复制，适合读多写少；写多会造成大量数组复制和内存占用。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-6">
+        <summary><span class="q-title">Collection 和 Collections 有什么区别？<span class="q-meta"><span>API</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Collection 是集合根接口；Collections 是操作集合的工具类。</div>
+          <ul>
+            <li>Collection 子接口：List、Set、Queue；Map 不继承 Collection。</li>
+            <li>Collections 提供 <code>sort</code>、<code>reverse</code>、<code>binarySearch</code>、<code>unmodifiableList</code>、<code>synchronizedList</code> 等。</li>
+            <li>Java 9+ 推荐用 <code>List.of</code>、<code>Set.of</code>、<code>Map.of</code> 创建不可变集合。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="collection-7">
+        <summary><span class="q-title">BlockQueue 有哪些实现？如何用队列实现生产者消费者？<span class="q-meta"><span>阻塞队列</span><span>并发工具</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：阻塞队列在队列空/满时自动阻塞线程，是解耦生产者和消费者的首选工具。</div>
+          <ul>
+            <li>ArrayBlockingQueue：数组有界，单锁；LinkedBlockingQueue：链表可选有界，双锁吞吐更高。</li>
+            <li>PriorityBlockingQueue：优先级无界；DelayQueue：延迟队列；SynchronousQueue：不存元素，直接移交。</li>
+            <li>核心方法：<code>put/take</code> 阻塞，<code>offer/poll</code> 可带超时，<code>add/remove</code> 抛异常。</li>
+            <li>不要用 <code>ArrayList + wait/notify</code> 手写队列，除非是为了学习目的。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="collection-7" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="concurrent" data-cat="concurrent">
+      <h2>三、并发与 JMM <small>9 题</small></h2>
+
+      <details class="qa" data-id="concurrent-1">
+        <summary><span class="q-title">synchronized 的锁升级过程是怎样的？<span class="q-meta"><span>锁升级</span><span>Mark Word</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：JDK 6 之后 synchronized 引入偏向锁 → 轻量级锁 → 重量级锁，目的是在不同竞争程度下减少内核态切换。</div>
+          <ul>
+            <li>偏向锁：无竞争时把线程 ID 写入 Mark Word；JDK 15 起默认关闭偏向锁，因为收益下降且撤销成本高。</li>
+            <li>轻量级锁：竞争不激烈时用 CAS + 自旋，线程在用户态等待。</li>
+            <li>重量级锁：自旋失败后升级为 ObjectMonitor，线程挂起，涉及内核态切换。</li>
+            <li>锁只能升级不能降级；锁粗化/锁消除由 JIT 在逃逸分析后决定。</li>
+          </ul>
+          <div class="ask">追问：synchronized 和 ReentrantLock 怎么选？——需要公平锁、可中断、超时、多条件队列选 ReentrantLock；简单同步优先 synchronized。</div>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-2">
+        <summary><span class="q-title">volatile 的作用和底层原理？它能保证原子性吗？<span class="q-meta"><span>JMM</span><span>内存屏障</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：volatile 保证可见性和禁止指令重排序，但不保证复合操作的原子性。</div>
+          <ul>
+            <li>写 volatile 会插入 StoreStore + StoreLoad 屏障；读 volatile 插入 LoadLoad + LoadStore 屏障。</li>
+            <li>典型用法：状态标志位、双重检查锁单例（DCL）中的实例引用。</li>
+            <li><code>i++</code> 不是原子操作，即使 i 是 volatile 也会丢失更新；用 <code>AtomicInteger</code> 或 <code>LongAdder</code>。</li>
+            <li>volatile 数组只保证数组引用可见，不保证数组元素可见；元素可用 AtomicIntegerArray。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-3">
+        <summary><span class="q-title">什么是 happens-before？JMM 的八大规则了解吗？<span class="q-meta"><span>JMM</span><span>内存模型</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：happens-before 是 JMM 对可见性的保证：A happens-before B，则 A 的修改对 B 可见，且 A 的执行顺序在 B 之前。</div>
+          <ul>
+            <li>程序顺序规则：同一线程内前面的操作 happens-before 后面的操作。</li>
+            <li>volatile 变量规则：对一个 volatile 的写 happens-before 后续对它的读。</li>
+            <li>监视器锁规则：unlock happens-before 后续对同一锁的 lock。</li>
+            <li>线程启动规则：<code>Thread.start()</code> happens-before 新线程中的操作。</li>
+            <li>线程终止规则：线程中操作 happens-before <code>join()</code> 返回。</li>
+            <li>传递性：A hb B，B hb C，则 A hb C。</li>
+          </ul>
+          <div class="ask">追问：DCL 单例为什么要 volatile？——禁止 new 对象时「分配内存 → 初始化 → 赋值引用」的重排序，避免拿到半初始化对象。</div>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-4">
+        <summary><span class="q-title">线程池的 7 个参数是什么？执行流程是怎样的？<span class="q-meta"><span>线程池</span><span>必问</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：核心是 corePoolSize、maximumPoolSize、keepAliveTime、unit、workQueue、threadFactory、handler。</div>
+          <ul>
+            <li>提交任务：核心线程未满 → 创建核心线程；否则入队；队列满且线程数小于 maximum → 创建非核心线程；否则执行拒绝策略。</li>
+            <li>常见队列：ArrayBlockingQueue（有界）、LinkedBlockingQueue（默认无界，风险高）、SynchronousQueue（Executors.newCachedThreadPool）。</li>
+            <li>拒绝策略：Abort（默认抛异常）、CallerRuns（调用线程执行）、Discard、DiscardOldest；生产建议自定义并记录告警。</li>
+            <li>不建议用 <code>Executors</code> 创建线程池，队列无界或线程数无上限可能导致 OOM。</li>
+          </ul>
+          <pre><code>new ThreadPoolExecutor(8, 16, 60, TimeUnit.SECONDS,
+    new ArrayBlockingQueue&lt;&gt;(1000), factory, handler);</code></pre>
+          <div class="ask">追问：如何估算线程数？——CPU 密集约 CPU 核数，IO 密集约 核数 × (1 + IO 等待时间/计算时间)，最终以压测为准。</div>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-5">
+        <summary><span class="q-title">ThreadLocal 为什么会内存泄漏？虚拟线程时代还推荐用吗？<span class="q-meta"><span>ThreadLocal</span><span>虚拟线程</span><span>新考点</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：ThreadLocalMap 的 key 是弱引用，value 是强引用；线程长期存活时 key 被回收而 value 残留，形成泄漏。虚拟线程下不推荐把 ThreadLocal 当缓存。</div>
+          <ul>
+            <li>线程池复用线程，若不 <code>remove()</code>，上一个请求的上下文会污染下一个请求。</li>
+            <li>虚拟线程数量庞大且生命周期短，ThreadLocal 缓存反而会导致重复初始化和内存压力。</li>
+            <li>JDK 25 中 <code>ScopedValue</code>（JEP 506）正式定稿，适合请求级只读上下文传递。</li>
+            <li>最佳实践：在 finally 中 <code>threadLocal.remove()</code>；上下文传递优先考虑显式参数或 ScopedValue。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-6">
+        <summary><span class="q-title">AQS 的原理是什么？ReentrantLock 如何实现可重入？<span class="q-meta"><span>AQS</span><span>CLH 队列</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：AQS 用 volatile int state 表示同步状态，用 CLH 变体队列存放等待线程，子类通过覆写 tryAcquire/tryRelease 定义语义。</div>
+          <ul>
+            <li>独占模式：ReentrantLock；共享模式：Semaphore、CountDownLatch。</li>
+            <li>可重入：同一线程再次加锁时 state +1，释放时 -1，到 0 才唤醒后继节点。</li>
+            <li>公平锁按队列顺序获取；非公平锁允许插队，吞吐更高但可能饥饿。</li>
+            <li>Condition 通过 <code>await/signal</code> 实现等待通知，底层仍复用 AQS 队列。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-7">
+        <summary><span class="q-title">CAS 有什么问题？什么是 ABA？如何解决？<span class="q-meta"><span>无锁</span><span>AtomicStampedReference</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：CAS 是 CPU 原子指令，避免加锁但存在自旋开销、只能保证一个变量的原子性、ABA 问题。</div>
+          <ul>
+            <li>ABA：值从 A 改成 B 又改回 A，CAS 误以为没变。用版本号/时间戳，如 <code>AtomicStampedReference</code>。</li>
+            <li>长时间自旋会消耗 CPU；可通过 <code>LongAdder</code> 分段减少竞争。</li>
+            <li>对象引用用 <code>AtomicReference</code>；数组元素用 <code>AtomicIntegerArray</code>。</li>
+            <li>数据库乐观锁中的 <code>version</code> 字段本质也是 CAS 思想。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-7" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-8">
+        <summary><span class="q-title">虚拟线程是什么？和平台线程、协程有什么区别？<span class="q-meta"><span>JDK 21</span><span>2026 高频</span><span>新考点</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：虚拟线程是 JDK 21 正式引入的轻量级线程，由 JVM 调度，阻塞时自动卸载载体线程，用同步代码写出接近异步的吞吐。</div>
+          <ul>
+            <li>内存占用远小于平台线程，可创建百万级；适合大量阻塞型 IO（HTTP、DB、RPC）。</li>
+            <li>不适合 CPU 密集型任务；也不会让数据库连接池、文件描述符自动扩容。</li>
+            <li>JDK 21 中在 <code>synchronized</code> 块内阻塞会 pin 载体线程；JDK 24 的 JEP 491 基本消除 monitor pinning，但 native 帧、类加载、本地文件 IO 仍可能 pin。</li>
+            <li>线上要监控 JFR 事件 <code>jdk.VirtualThreadPinned</code>，并检查连接池是否是新瓶颈。</li>
+          </ul>
+          <pre><code>try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    executor.submit(() -&gt; callRemote());
+}</code></pre>
+          <div class="ask">追问：Spring Boot 如何开启？——常用配置 <code>spring.threads.virtual.enabled=true</code>，具体容器线程还需结合版本与连接器配置。</div>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-8" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="concurrent-9">
+        <summary><span class="q-title">CompletableFuture 相比 Future 好在哪？如何避免阻塞？<span class="q-meta"><span>异步编排</span><span>Java 8+</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Future 只能 get 阻塞取结果；CompletableFuture 支持回调、组合、异常处理，是异步编排的标准工具。</div>
+          <ul>
+            <li>常用 API：<code>supplyAsync</code>、<code>thenApply</code>、<code>thenCompose</code>、<code>thenCombine</code>、<code>allOf</code>、<code>anyOf</code>。</li>
+            <li>一定要指定线程池，避免使用公共 ForkJoinPool.commonPool 导致任务互相影响。</li>
+            <li><code>exceptionally</code> / <code>handle</code> 处理异常，避免异常被吞掉。</li>
+            <li>虚拟线程普及后，也可直接在虚拟线程里写同步风格代码，减少回调复杂度。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="concurrent-9" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="jvm" data-cat="jvm">
+      <h2>四、JVM 与性能 <small>7 题</small></h2>
+
+      <details class="qa" data-id="jvm-1">
+        <summary><span class="q-title">JVM 运行时内存区域有哪些？哪些线程私有？<span class="q-meta"><span>JVM</span><span>内存结构</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：线程私有：程序计数器、虚拟机栈、本地方法栈；线程共享：堆、方法区（元空间）。</div>
+          <ul>
+            <li>堆：对象实例和数组，是 GC 主要区域，可分新生代/老年代（或因收集器而异）。</li>
+            <li>方法区（JDK 8 后叫元空间，使用本地内存）：类元信息、常量池、静态变量、JIT 代码缓存。</li>
+            <li>虚拟机栈：每个方法对应一个栈帧，包含局部变量表、操作数栈、动态链接、方法出口。</li>
+            <li>直接内存：NIO 使用，不受堆大小限制但受本机内存限制，<code>MaxDirectMemorySize</code> 默认与堆最大值一致。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="jvm-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-2">
+        <summary><span class="q-title">如何判断对象可以被回收？GC Roots 有哪些？<span class="q-meta"><span>GC</span><span>可达性分析</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：主流用可达性分析，从 GC Roots 出发不可达的对象可回收；引用计数法解决不了循环引用。</div>
+          <ul>
+            <li>GC Roots：虚拟机栈中局部变量引用的对象、方法区静态变量/常量引用的对象、本地方法栈 JNI 引用、活跃线程、类加载器等。</li>
+            <li>引用强度：强引用、软引用（内存不足时回收）、弱引用（下次 GC 回收）、虚引用（用于堆外内存回收通知）。</li>
+            <li>对象不可达不会立即回收，要经历第一次标记、finalization（已废弃）、第二次标记。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="jvm-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-3">
+        <summary><span class="q-title">G1 和 ZGC 有什么区别？生产怎么选？<span class="q-meta"><span>GC</span><span>低延迟</span><span>新考点</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：G1 面向大堆且可预测停顿，ZGC 追求极低延迟；JDK 21 默认 G1，同时提供分代 ZGC。</div>
+          <ul>
+            <li>G1：Region 分区，优先回收收益高的区域；Mixed GC 兼顾新生代和老年代；通过 <code>-XX:MaxGCPauseMillis</code> 设定目标。</li>
+            <li>ZGC：并发标记、并发转移、着色指针 + 读屏障，停顿通常在亚毫秒级；大堆表现更优。</li>
+            <li>分代 ZGC（JDK 21 引入，后续版本持续完善）：针对「大部分对象朝生夕死」优化。</li>
+            <li>选择：一般业务先 G1；延迟敏感、大堆、SLA 严格再评估 ZGC，并用真实流量压测和 JFR 验证。</li>
+          </ul>
+          <div class="ask">追问：GC 日志怎么看？——关注 Young/Full GC 频率、停顿时间、堆占用趋势、晋升失败和 Humongous 对象。</div>
+          <label class="mastered"><input type="checkbox" data-id="jvm-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-4">
+        <summary><span class="q-title">类加载机制是怎样的？双亲委派模型有什么用？<span class="q-meta"><span>ClassLoader</span><span>SPI</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：加载 → 验证 → 准备 → 解析 → 初始化 → 使用 → 卸载；双亲委派先委托父加载器，保证核心类库安全和唯一。</div>
+          <ul>
+            <li>三层加载器：Bootstrap（C++/null）、Platform（JDK 9 前 Ext）、Application。</li>
+            <li>准备阶段给静态变量赋默认值，初始化阶段才执行 <code>&lt;clinit&gt;</code>。</li>
+            <li>破坏双亲委派：SPI（JDBC、Dubbo）使用线程上下文类加载器；Tomcat 自定义加载顺序实现应用隔离。</li>
+            <li>类初始化触发：new、访问静态字段/方法、反射、初始化子类、启动类、MethodHandle 等。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="jvm-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-5">
+        <summary><span class="q-title">线上 OOM 如何排查？<span class="q-meta"><span>排障</span><span>实战</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：先确认是哪块内存溢出，再拿现场，最后定位到对象和代码路径。</div>
+          <ol>
+            <li>看异常信息：<code>Java heap space</code>、<code>Metaspace</code>、<code>Direct buffer memory</code>、<code>unable to create new native thread</code>。</li>
+            <li>保留现场：<code>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dump</code>，或事故时 <code>jcmd &lt;pid&gt; GC.heap_dump</code>。</li>
+            <li>分析工具：MAT 看支配树和可疑泄漏点，JProfiler/async-profiler 看分配热点。</li>
+            <li>结合监控：堆使用趋势、GC 次数、线程数、连接数、慢 SQL、近期发布。</li>
+          </ol>
+          <pre><code>jcmd -l
+jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
+jstat -gcutil &lt;pid&gt; 1000</code></pre>
+          <label class="mastered"><input type="checkbox" data-id="jvm-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-6">
+        <summary><span class="q-title">JIT、逃逸分析、标量替换了解吗？<span class="q-meta"><span>编译优化</span><span>性能</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：JIT 把热点字节码编译成本地机器码；逃逸分析判断对象是否只在方法内部使用，从而做栈上分配、锁消除、标量替换。</div>
+          <ul>
+            <li>热点探测：方法调用计数器和回边计数器，超过阈值触发 C1/C2 编译。</li>
+            <li>标量替换：把对象拆散为局部变量，减少堆分配和 GC 压力。</li>
+            <li>锁消除：对不可能共享的对象去掉 synchronized，如局部 StringBuffer。</li>
+            <li>解释执行启动快，C2 编译后峰值性能高；GraalVM Native Image 则走 AOT 路线。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="jvm-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="jvm-7">
+        <summary><span class="q-title">JFR 和 Arthas 在排查线上问题时怎么用？<span class="q-meta"><span>可观测性</span><span>2026 趋势</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：JFR 是 JDK 内置的低开销事件记录器，适合事后回放；Arthas 是在线诊断工具，适合实时观测和方法级追踪。</div>
+          <ul>
+            <li>JFR：记录 GC、锁竞争、方法采样、IO、虚拟线程 pinned 事件；可导出 <code>.jfr</code> 用 JDK Mission Control 分析。</li>
+            <li>Arthas 常用命令：<code>dashboard</code>、<code>thread</code>、<code>watch</code>、<code>trace</code>、<code>stack</code>、<code>monitor</code>。</li>
+            <li>排查死锁用 <code>jstack</code> 或 Arthas <code>thread -b</code>；排查慢方法用 <code>trace</code> 找耗时调用链。</li>
+            <li>注意生产环境命令的采样开销和脱敏，避免打印用户隐私数据。</li>
+          </ul>
+          <pre><code>jcmd &lt;pid&gt; JFR.start name=prof settings=profile duration=60s filename=/tmp/app.jfr</code></pre>
+          <label class="mastered"><input type="checkbox" data-id="jvm-7" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="newfeatures" data-cat="newfeatures">
+      <h2>五、Java 新特性 <small>7 题</small></h2>
+
+      <details class="qa" data-id="newfeatures-1">
+        <summary><span class="q-title">Java 8 到 Java 21/25 有哪些重要特性？<span class="q-meta"><span>版本演进</span><span>LTS</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：面试不必背全量 JEP，但要讲出「版本主线 + 解决什么问题」。</div>
+          <ul>
+            <li>Java 8：Lambda、Stream、Optional、新的日期 API、接口的默认方法。</li>
+            <li>Java 11（LTS）：HTTP Client、var、字符串增强、移除 JavaFX 等。</li>
+            <li>Java 17（LTS）：Sealed Classes、Pattern Matching for instanceof、强封装 JDK 内部 API。</li>
+            <li>Java 21（LTS）：Virtual Threads（JEP 444）、Switch 模式匹配、Record Pattern、Sequenced Collection、Structured Concurrency 预览。</li>
+            <li>Java 25（LTS）：ScopedValue 正式（JEP 506）、分代 ZGC 持续成熟、结构化并发继续演进。</li>
+          </ul>
+          <div class="ask">追问：为什么现在项目常升到 JDK 21？——长期支持、虚拟线程、GC 优化、语法简化，以及 Spring Boot 新版本生态推动。</div>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-2">
+        <summary><span class="q-title">Stream 的常用操作有哪些？parallelStream 有什么坑？<span class="q-meta"><span>Stream</span><span>Lambda</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Stream 是函数式数据处理管道，分中间操作（惰性）和终止操作（触发执行）。</div>
+          <ul>
+            <li>中间操作：filter、map、flatMap、distinct、sorted、limit、skip。</li>
+            <li>终止操作：collect、forEach、reduce、count、anyMatch、findFirst。</li>
+            <li>parallelStream 使用公共 ForkJoinPool，存在线程安全问题、顺序问题、开销不一定划算。</li>
+            <li>Stream 只能消费一次；不要在 Stream 中修改外部状态；集合修改要用 collect 收集后替换。</li>
+          </ul>
+          <pre><code>List&lt;String&gt; names = users.stream()
+    .filter(u -&gt; u.getAge() &gt;= 18)
+    .map(User::getName)
+    .toList();</code></pre>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-3">
+        <summary><span class="q-title">Record 是什么？它能替代 Lombok 的 @Data 吗？<span class="q-meta"><span>Java 16+</span><span>不可变对象</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Record 是不可变透明载体类，编译器自动生成构造器、equals、hashCode、toString 和访问器。</div>
+          <ul>
+            <li>声明：<code>record User(Long id, String name) {}</code>；本质是 final class，字段 final。</li>
+            <li>可自定义紧凑构造器做校验，也可加方法，但不能加实例字段。</li>
+            <li>适合 DTO、VO、配置项、Map key；不适合 JPA Entity（需要无参构造和可变代理）。</li>
+            <li>与 Lombok 互补：Record 是语言级不可变建模，Lombok 更灵活但只是注解处理。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-4">
+        <summary><span class="q-title">Sealed Classes 和 Switch 模式匹配解决什么问题？<span class="q-meta"><span>Java 17/21</span><span>代数数据类型</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Sealed 限制继承层级，Switch 模式匹配让类型分支更简洁且编译器可检查穷尽性。</div>
+          <pre><code>sealed interface Shape permits Circle, Rect {}
+
+double area(Shape s) {
+    return switch (s) {
+        case Circle c -&gt; Math.PI * c.r() * c.r();
+        case Rect r -&gt; r.w() * r.h();
+    };
+}</code></pre>
+          <ul>
+            <li>permits 指定允许的实现类；实现类必须是 final、sealed 或 non-sealed。</li>
+            <li>Switch 表达式可以有返回值，多个标签用逗号，守卫条件用 <code>when</code>（JDK 21+）。</li>
+            <li>适合状态机、表达式 AST、消息类型分发，替代大量 instanceof 链。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-5">
+        <summary><span class="q-title">ScopedValue 为什么适合替代 ThreadLocal？<span class="q-meta"><span>JDK 25</span><span>新考点</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：ScopedValue 在 JDK 25 正式定稿（JEP 506），提供线程内及子线程的不可变上下文共享，生命周期由 where 块明确界定。</div>
+          <pre><code>static final ScopedValue&lt;String&gt; USER = ScopedValue.newInstance();
+
+USER.where("zhangsan").run(() -&gt; {
+    System.out.println(USER.get());
+});</code></pre>
+          <ul>
+            <li>不可变、有作用域边界，天然避免 ThreadLocal 的泄漏和跨请求污染问题。</li>
+            <li>与虚拟线程搭配开销更低，不需要每个线程复制一份 Map。</li>
+            <li>注意：不会自动穿过普通 Executor 提交的任务；需要结构化并发或显式绑定。</li>
+            <li>适合 traceId、用户信息、租户上下文等只读请求级数据。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-6">
+        <summary><span class="q-title">Text Block 和 String formatted 怎么用？有什么注意点？<span class="q-meta"><span>Java 15+</span><span>语法糖</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Text Block 用三个双引号包裹多行字符串，提升 SQL/JSON/HTML 字面量可读性。</div>
+          <pre><code>String json = """
+    {
+      "name": "%s",
+      "age": %d
+    }
+    """.formatted(name, age);</code></pre>
+          <ul>
+            <li>JDK 15 正式；结尾 <code>"""</code> 的位置会影响是否保留尾部换行。</li>
+            <li>可用 <code>\s</code> 保留行尾空格，用 <code>\</code> 拼接上一行。</li>
+            <li><code>formatted</code> 底层是 <code>String.format</code>，大量拼接仍优先考虑 StringBuilder 或模板引擎。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="newfeatures-7">
+        <summary><span class="q-title">GraalVM Native Image 和 AOT 对 Spring Boot 应用意味着什么？<span class="q-meta"><span>云原生</span><span>Spring Boot 4</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：AOT 在构建期把反射、代理、配置等元数据提前生成，Native Image 进一步编译为本地可执行文件，启动更快、内存更低，但构建更复杂。</div>
+          <ul>
+            <li>优势：毫秒级启动、低内存，适合 Serverless、CLI、弹性伸缩场景。</li>
+            <li>代价：构建时间长、动态特性受限（反射/动态代理需配置 hints）、峰值吞吐可能低于 JIT。</li>
+            <li>Spring Boot 3 起提供 AOT 和 Native 支持，Boot 4 基于 Spring Framework 7 进一步强化这一方向。</li>
+            <li>面试回答要点：不是所有服务都该 Native，长运行、高吞吐服务通常 JIT 更合适。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="newfeatures-7" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="spring" data-cat="spring">
+      <h2>六、Spring / Spring Boot <small>8 题</small></h2>
+
+      <details class="qa" data-id="spring-1">
+        <summary><span class="q-title">IOC 和 AOP 的原理是什么？<span class="q-meta"><span>Spring</span><span>必问</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：IOC 把对象创建和依赖管理交给容器；AOP 通过代理在方法调用前后插入横切逻辑。</div>
+          <ul>
+            <li>IOC 实现：BeanFactory / ApplicationContext + BeanDefinition + 反射实例化 + 依赖注入。</li>
+            <li>AOP 实现：JDK 动态代理（基于接口）和 CGLIB（基于子类）；Spring Boot 2+ 默认 CGLIB。</li>
+            <li>通知类型：Before、After、AfterReturning、AfterThrowing、Around；Around 最强大也最容易写错。</li>
+            <li>同类内部方法调用不会走代理，AOP 失效；事务注解同理。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="spring-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-2">
+        <summary><span class="q-title">Spring Bean 的生命周期是怎样的？<span class="q-meta"><span>Bean 生命周期</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：实例化 → 属性赋值 → aware 回调 → BeanPostProcessor before → 初始化 → BeanPostProcessor after → 使用 → 销毁。</div>
+          <ol>
+            <li>创建 BeanDefinition，实例化对象。</li>
+            <li>populateBean 完成依赖注入。</li>
+            <li>回调 BeanNameAware、BeanFactoryAware、ApplicationContextAware。</li>
+            <li><code>BeanPostProcessor.postProcessBeforeInitialization</code>。</li>
+            <li>初始化：<code>@PostConstruct</code>、InitializingBean、自定义 init-method。</li>
+            <li><code>postProcessAfterInitialization</code>，此处生成 AOP 代理对象。</li>
+            <li>容器关闭时：<code>@PreDestroy</code>、DisposableBean、destroy-method。</li>
+          </ol>
+          <label class="mastered"><input type="checkbox" data-id="spring-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-3">
+        <summary><span class="q-title">Spring 如何解决循环依赖？为什么单例字段注入可以，构造器注入不行？<span class="q-meta"><span>循环依赖</span><span>三级缓存</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Spring 用三级缓存提前暴露「半成品 Bean」来解决单例 setter/字段注入的循环依赖。</div>
+          <ul>
+            <li>一级缓存 singletonObjects：完整 Bean；二级 earlySingletonObjects：早期对象；三级 singletonFactories：创建早期对象的工厂。</li>
+            <li>三级缓存的作用是给 AOP 留扩展点，必要时提前生成代理对象。</li>
+            <li>构造器注入在实例化阶段就需要依赖，还没放入三级缓存，因此无法解决。</li>
+            <li><code>@Lazy</code>、重构代码、使用 setter/字段注入可规避；Spring Boot 2.6+ 默认禁止循环依赖，需显式开启。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="spring-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-4">
+        <summary><span class="q-title">@Transactional 的传播行为和隔离级别有哪些？哪些场景会失效？<span class="q-meta"><span>事务</span><span>高频</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：默认传播行为 REQUIRED，默认隔离级别跟随数据库（MySQL 为 RR）。事务本质是 AOP 代理 + ThreadLocal 绑定连接。</div>
+          <ul>
+            <li>传播行为：REQUIRED、REQUIRES_NEW、SUPPORTS、NOT_SUPPORTED、MANDATORY、NEVER、NESTED。</li>
+            <li>隔离级别：DEFAULT、READ_UNCOMMITTED、READ_COMMITTED、REPEATABLE_READ、SERIALIZABLE。</li>
+            <li>失效场景：同类内部方法调用、方法非 public、异常被 catch 吞掉、默认只回滚 RuntimeException、多线程调用、类未被 Spring 管理。</li>
+            <li>解决：指定 <code>rollbackFor = Exception.class</code>，异常重新抛出，必要时通过 AopContext 或拆类调用。</li>
+          </ul>
+          <div class="ask">追问：REQUIRES_NEW 会怎样？——挂起当前事务，新开一个独立事务；内层提交后外层回滚也不会撤销内层。</div>
+          <label class="mastered"><input type="checkbox" data-id="spring-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-5">
+        <summary><span class="q-title">Spring Boot 自动配置原理是什么？<span class="q-meta"><span>Boot</span><span>starter</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：自动配置 = 条件注解 + 约定优于配置 + SPI 加载配置类。</div>
+          <ul>
+            <li><code>@SpringBootApplication</code> 包含 <code>@EnableAutoConfiguration</code>，通过 spring.factories / AutoConfiguration.imports 加载候选配置类。</li>
+            <li>常用条件注解：<code>@ConditionalOnClass</code>、<code>@ConditionalOnMissingBean</code>、<code>@ConditionalOnProperty</code>。</li>
+            <li>starter 只是依赖描述；自动配置类在对应 jar 中，classpath 有类且用户没自定义 Bean 时才生效。</li>
+            <li>排查用 <code>--debug</code> 看 ConditionEvaluationReport，或 actuator 的 conditions 端点。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="spring-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-6">
+        <summary><span class="q-title">Spring MVC 请求处理流程是怎样的？<span class="q-meta"><span>MVC</span><span>DispatcherServlet</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：核心是前端控制器 DispatcherServlet 统一调度 HandlerMapping、HandlerAdapter、ViewResolver 等组件。</div>
+          <ol>
+            <li>请求到达 Tomcat，进入 Filter 链，再到 DispatcherServlet。</li>
+            <li>HandlerMapping 找到 Handler（Controller 方法）及拦截器链。</li>
+            <li>HandlerAdapter 调用方法，期间完成参数解析、数据绑定、消息转换、校验。</li>
+            <li>返回 ModelAndView 或对象；通过 HttpMessageConverter 写 JSON。</li>
+            <li>interceptor postHandle / afterCompletion；异常由 HandlerExceptionResolver 处理。</li>
+          </ol>
+          <label class="mastered"><input type="checkbox" data-id="spring-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-7">
+        <summary><span class="q-title">Spring Boot 4 有哪些变化？虚拟线程如何配置？<span class="q-meta"><span>Boot 4</span><span>2026 高频</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Boot 4 基于 Spring Framework 7，默认更贴近 JDK 21+，强化 AOT/Native、可观测性与虚拟线程支持。</div>
+          <ul>
+            <li>启用虚拟线程常用：<code>spring.threads.virtual.enabled=true</code>；异步任务、MVC 异步等会使用虚拟线程执行器。</li>
+            <li>注意连接池大小、限流阈值和下游容量：虚拟线程消除的是「线程不足」，不是「数据库无限并发」。</li>
+            <li>JDK 21 上关注 synchronized pinning；JDK 24+ 已大幅改善，但仍建议用 JFR 验证。</li>
+            <li>AOT/Native 支持更成熟，但反射和动态代理需提供 RuntimeHints。</li>
+          </ul>
+          <pre><code>spring:
+  threads:
+    virtual:
+      enabled: true</code></pre>
+          <label class="mastered"><input type="checkbox" data-id="spring-7" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="spring-8">
+        <summary><span class="q-title">@Bean 和 @Component 有什么区别？@Autowired 和 @Resource 呢？<span class="q-meta"><span>Bean 定义</span><span>注入</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：@Component 标记组件类，靠组件扫描；@Bean 显式声明工厂方法，适合引入第三方类。</div>
+          <ul>
+            <li>@Autowired 按类型注入，可配合 <code>@Qualifier</code> 按名称；@Resource 默认按名称注入（JSR-250）。</li>
+            <li>@Autowired 可用在构造器、setter、字段、方法参数；推荐构造器注入，便于测试和保证不可变。</li>
+            <li>@Bean 方法可以指定 initMethod / destroyMethod，也能通过 <code>@Conditional</code> 控制注册。</li>
+            <li>同类型多个 Bean 时可用 <code>@Primary</code> 或 <code>@Qualifier</code> 明确选择。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="spring-8" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="db" data-cat="db">
+      <h2>七、数据库 / ORM <small>7 题</small></h2>
+
+      <details class="qa" data-id="db-1">
+        <summary><span class="q-title">MySQL 索引为什么用 B+ 树？<span class="q-meta"><span>索引</span><span>必问</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：B+ 树矮胖、IO 次数少，叶子节点有序且链表相连，非常适合范围查询和顺序扫描。</div>
+          <ul>
+            <li>非叶子节点只存索引键，不存数据，单页能放更多 key，树高通常 3~4 层。</li>
+            <li>叶子节点存完整记录（聚簇索引）或主键值（二级索引），并用双向链表连接。</li>
+            <li>哈希索引适合等值查询，不支持范围、排序、最左前缀。</li>
+            <li>InnoDB 聚簇索引按主键组织；二级索引回表查询，覆盖索引可避免回表。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-2">
+        <summary><span class="q-title">什么是联合索引最左前缀原则？<span class="q-meta"><span>索引</span><span>SQL 优化</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：联合索引 (a,b,c) 只能从最左列开始连续使用；跳过 a 直接用 b 一般无法命中索引。</div>
+          <ul>
+            <li><code>where a=1 and b=2</code> 可用；<code>where b=2</code> 不能用；<code>where a=1 and c=3</code> 只用 a。</li>
+            <li>范围查询（&gt;、&lt;、between）右边的列无法继续用于索引定位。</li>
+            <li>索引下推（ICP）可在存储引擎层提前过滤，减少回表。</li>
+            <li>设计原则：高频等值列在前，范围列在后；区分度高的列优先考虑。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-3">
+        <summary><span class="q-title">MySQL 事务隔离级别有哪些？MVCC 如何实现？<span class="q-meta"><span>MVCC</span><span>事务</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：四种隔离级别：读未提交、读已提交、可重复读、串行化；InnoDB 通过 undo log + ReadView 实现 MVCC。</div>
+          <ul>
+            <li>脏读：读到未提交数据；不可重复读：同一事务两次读结果不同；幻读：同一事务两次读行数不同。</li>
+            <li>RC 每次 SELECT 生成新 ReadView；RR 首次快照读生成 ReadView，后续复用。</li>
+            <li>MVCC 只解决快照读；当前读（<code>select ... for update</code>、update）靠 next-key lock 防幻读。</li>
+            <li>undo log 保存历史版本，read view 判断哪个版本对当前事务可见。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-4">
+        <summary><span class="q-title">EXPLAIN 重点看哪些字段？<span class="q-meta"><span>执行计划</span><span>调优</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：重点看 type、key、key_len、rows、Extra，判断索引是否命中以及扫描代价。</div>
+          <ul>
+            <li>type 从优到劣：system &gt; const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL。</li>
+            <li>key 显示实际使用的索引；key_len 反映联合索引用了几列。</li>
+            <li>rows 是预估扫描行数；Extra 出现 Using filesort / Using temporary 通常要优化。</li>
+            <li>Using index 表示覆盖索引，无需回表，是好现象。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-5">
+        <summary><span class="q-title">MyBatis 中 #{} 和 ${} 有什么区别？<span class="q-meta"><span>MyBatis</span><span>SQL 注入</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：<code>#{}</code> 是预编译占位符，安全；<code>${}</code> 是字符串拼接，有 SQL 注入风险。</div>
+          <ul>
+            <li><code>#{}</code> 会替换为 <code>?</code>，由 JDBC 设置参数，自动处理类型和转义。</li>
+            <li><code>${}</code> 适合动态表名、列名、order by 字段，但必须白名单校验。</li>
+            <li>模糊查询推荐 <code>concat('%', #{name}, '%')</code>，不要直接拼 <code>'%${name}%'</code>。</li>
+            <li>MyBatis-Plus 配置前缀必须是 <code>mybatis-plus:</code>，<code>mapper-locations</code> 用 <code>classpath*:mapper/**/*.xml</code>。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-6">
+        <summary><span class="q-title">什么情况下索引会失效？<span class="q-meta"><span>索引</span><span>实战</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：索引失效本质是优化器认为走索引代价更高，或条件破坏了索引有序性。</div>
+          <ul>
+            <li>对索引列做函数、隐式类型转换、运算，如 <code>where date(create_time)=...</code>。</li>
+            <li>like 以 <code>%</code> 开头；违反最左前缀原则。</li>
+            <li>or 连接非索引列；<code>!=</code>、<code>not in</code> 可能导致全表扫描（并非绝对）。</li>
+            <li>统计信息过期、数据倾斜、小表扫描更快时优化器会放弃索引。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="db-6" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="db-7">
+        <summary><span class="q-title">如何优化慢 SQL？<span class="q-meta"><span>调优</span><span>方法论</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：先定位再优化：慢查询日志 → EXPLAIN → 索引/SQL/表结构/架构逐层处理。</div>
+          <ol>
+            <li>开启慢 SQL 日志，用 pt-query-digest 等工具找高频高耗时 SQL。</li>
+            <li>检查索引设计与执行计划，优先让 SQL 走合适的索引、避免回表和排序。</li>
+            <li>改写 SQL：分页优化、拆分复杂 join、避免 select *、控制结果集大小。</li>
+            <li>数据量过大时考虑分区、分库分表、读写分离、缓存或搜索引擎。</li>
+          </ol>
+          <label class="mastered"><input type="checkbox" data-id="db-7" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="redis" data-cat="redis">
+      <h2>八、Redis / MQ <small>6 题</small></h2>
+
+      <details class="qa" data-id="redis-1">
+        <summary><span class="q-title">Redis 有哪些数据类型？分别适合什么场景？<span class="q-meta"><span>Redis</span><span>基础</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：五种基础类型 String、Hash、List、Set、ZSet，以及 Stream、Bitmap、HyperLogLog、Geo 等扩展结构。</div>
+          <ul>
+            <li>String：缓存、计数器、分布式锁、限流。</li>
+            <li>Hash：对象属性缓存，比整个对象 JSON 更省空间且支持部分更新。</li>
+            <li>List：消息队列（简单场景）、时间线；新版多用 Stream。</li>
+            <li>Set：去重、共同关注、抽奖。</li>
+            <li>ZSet：排行榜、延迟队列、优先队列。</li>
+            <li>Bitmap：签到、活跃用户；HyperLogLog：海量去重计数（有误差）。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="redis-2">
+        <summary><span class="q-title">缓存穿透、击穿、雪崩分别是什么？如何解决？<span class="q-meta"><span>Redis</span><span>必问</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：穿透是查不存在的数据；击穿是单个热点 key 过期；雪崩是大量 key 同时失效或 Redis 宕机。</div>
+          <ul>
+            <li>穿透：布隆过滤器、缓存空对象（设置短 TTL）、接口参数校验。</li>
+            <li>击穿：热点 key 永不过期 + 后台异步更新，或用互斥锁/mutex 重建缓存。</li>
+            <li>雪崩：过期时间加随机抖动、多级缓存、熔断降级、Redis 高可用集群。</li>
+            <li>所有方案都要考虑数据一致性，缓存重建失败要有兜底和告警。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="redis-3">
+        <summary><span class="q-title">Redis 持久化 RDB 和 AOF 有什么区别？<span class="q-meta"><span>持久化</span><span>Redis</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：RDB 是快照，恢复快但可能丢数据；AOF 记录写命令，数据安全但文件大、恢复慢。</div>
+          <ul>
+            <li>RDB：fork 子进程生成二进制快照，适合备份和灾难恢复；<code>save</code> / <code>bgsave</code>。</li>
+            <li>AOF：appendfsync 可选 always / everysec / no；everysec 是常用折中，最多丢 1 秒数据。</li>
+            <li>AOF 重写：bgrewriteaof 压缩命令；混合持久化（RDB 头 + AOF 增量）兼顾速度与安全。</li>
+            <li>fork 会阻塞主线程并消耗内存，大实例需在低峰期操作并关注 fork 耗时。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="redis-4">
+        <summary><span class="q-title">Redis 分布式锁怎么写才安全？<span class="q-meta"><span>分布式锁</span><span>Redisson</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：必须满足互斥、防死锁、只能解自己的锁；生产推荐 Redisson 或etcd/ZK 方案，不建议手写简单 setnx。</div>
+          <ul>
+            <li>加锁：<code>SET key value NX PX 30000</code>，value 用 UUID 标识调用方。</li>
+            <li>解锁：Lua 脚本先比较 value 再 DEL，保证原子性。</li>
+            <li>看门狗自动续期，防止业务未执行完锁过期；同时避免无限续期导致死锁。</li>
+            <li>Redlock 争议较大，主从切换仍可能产生双锁；对正确性要求极高的场景选 CP 组件。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="redis-5">
+        <summary><span class="q-title">MQ 如何保证消息不丢失？如何保证幂等？<span class="q-meta"><span>RabbitMQ/Kafka</span><span>可靠性</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：端到端「恰好一次」很难，工程上通常做到「至少一次投递 + 消费端幂等」。</div>
+          <ul>
+            <li>生产端：confirm / ack 机制，失败重试并落库记录。</li>
+            <li>MQ 端：持久化队列/主题、副本、合理刷盘策略。</li>
+            <li>消费端：处理完再 ack；失败进入重试队列或死信队列，避免无限重试。</li>
+            <li>幂等：业务唯一键 + 数据库唯一索引、Redis setnx、状态机判断、去重表。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="redis-6">
+        <summary><span class="q-title">如何处理消息积压？<span class="q-meta"><span>MQ</span><span>线上故障</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：先判断是否消费能力不足，再用扩容、分流、降级三步处理。</div>
+          <ul>
+            <li>临时扩容消费者实例和并发度，注意下游数据库和第三方接口承受能力。</li>
+            <li>把消息转发到更多分区/队列，或用专门的「搬运工」快速转移，再慢慢消费。</li>
+            <li>非核心消息可降级：跳过、批量处理、延迟处理。</li>
+            <li>事后复盘：补齐监控（队列长度、消费速率、消费延迟）和告警。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="redis-6" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="distributed" data-cat="distributed">
+      <h2>九、分布式 / 微服务 <small>6 题</small></h2>
+
+      <details class="qa" data-id="distributed-1">
+        <summary><span class="q-title">CAP 和 BASE 是什么？Nacos 是 AP 还是 CP？<span class="q-meta"><span>分布式理论</span><span>Nacos</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：CAP 指一致性、可用性、分区容错性，分布式系统必须容忍 P，通常在 C 和 A 间取舍；BASE 是基本可用、软状态、最终一致。</div>
+          <ul>
+            <li>Nacos 默认临时实例为 AP（Distro 协议），保证注册可用性。</li>
+            <li>非临时实例 <code>ephemeral=false</code> 使用 CP（Raft），保证配置/实例数据强一致。</li>
+            <li>Eureka 是 AP；ZooKeeper、Consul 偏 CP。</li>
+            <li>注册中心短暂不一致通常可接受，配置中心则更看重一致性。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="distributed-2">
+        <summary><span class="q-title">Feign 和 RestTemplate 有什么区别？<span class="q-meta"><span>服务调用</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：Feign 是声明式 HTTP 客户端，接口 + 注解即可调用；RestTemplate 是模板类，需要手动拼 URL 和参数。</div>
+          <ul>
+            <li>Feign 集成注册中心、负载均衡（LoadBalancer）、超时、重试、熔断更方便。</li>
+            <li>Feign 接口必须使用 Spring MVC 注解，参数注解不能省略。</li>
+            <li>RestTemplate 更灵活，适合简单或临时调用；Spring 6 起推荐 RestClient（同步）和 WebClient（异步）。</li>
+            <li>两者都要配置连接池、超时和重试，避免默认配置拖垮服务。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="distributed-3">
+        <summary><span class="q-title">网关的作用是什么？如何实现限流和鉴权？<span class="q-meta"><span>Gateway</span><span>Filter</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：网关统一入口，做路由转发、鉴权、限流、熔断、日志和灰度。</div>
+          <ul>
+            <li>Spring Cloud Gateway 核心：Route、Predicate、Filter；基于 WebFlux，非阻塞。</li>
+            <li>GlobalFilter 做统一鉴权、链路 ID 注入、访问日志。</li>
+            <li>限流可用 Redis + Lua 实现令牌桶/滑动窗口，或使用 Sentinel。</li>
+            <li>网关层限流保护整体，服务层限流保护单个依赖，两层都要有。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="distributed-4">
+        <summary><span class="q-title">分布式事务有哪些方案？<span class="q-meta"><span>Seata</span><span>TCC</span><span>Saga</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：没有万能方案，按一致性要求、业务复杂度和性能预算选择。</div>
+          <ul>
+            <li>2PC/XA：强一致但阻塞时间长，性能差。</li>
+            <li>Seata AT：基于 undo log 的补偿式二阶段，对业务侵入较小。</li>
+            <li>TCC：Try/Confirm/Cancel，性能好但每个服务要实现三个接口，需处理空回滚、幂等、悬挂。</li>
+            <li>Saga：长事务拆成多个本地事务 + 补偿，适合跨组织、长流程业务。</li>
+            <li>可靠消息最终一致：本地消息表 / RocketMQ 事务消息，适合异步场景。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="distributed-5">
+        <summary><span class="q-title">分布式 ID 有哪些生成方案？<span class="q-meta"><span>雪花算法</span><span>号段</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：要求全局唯一、趋势递增、高可用，通常选 Snowflake 或数据库号段模式。</div>
+          <ul>
+            <li>UUID：简单但无序，作为聚簇索引会导致页分裂。</li>
+            <li>数据库自增：简单可靠，但单点瓶颈；可通过多库不同步长扩展。</li>
+            <li>号段模式：数据库批量取号，本地内存分配，兼顾性能和可控性。</li>
+            <li>Snowflake：时间戳 + 机器 ID + 序列号；注意时钟回拨，可用 Leaf 等方案做容错。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-5" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="distributed-6">
+        <summary><span class="q-title">接口幂等性如何保证？<span class="q-meta"><span>高并发</span><span>重复请求</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：幂等不是「只调用一次」，而是「多次调用对系统状态的影响与一次相同」。</div>
+          <ul>
+            <li>天然幂等：查询、删除（按主键）、更新为固定值。</li>
+            <li>token 机制：下单前领取 token，提交时校验并删除，防重复点击。</li>
+            <li>唯一索引：以业务流水号建唯一索引，靠数据库兜底。</li>
+            <li>状态机：状态只能按约定流转，重复请求直接返回当前状态。</li>
+            <li>分布式锁 + 去重表：适合短时间高频重复，注意锁过期与幂等记录清理。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="distributed-6" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <section class="category" id="design" data-cat="design">
+      <h2>十、系统设计 / 项目追问 <small>5 题</small></h2>
+
+      <details class="qa" data-id="design-1">
+        <summary><span class="q-title">如何设计一个短链接系统？<span class="q-meta"><span>系统设计</span><span>高频</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：核心是「生成唯一短码 + 高性能存储 + 301/302 跳转 + 缓存与统计」。</div>
+          <ul>
+            <li>短码生成：自增 ID 转 62 进制、Snowflake、或哈希 + 冲突重试。</li>
+            <li>存储：MySQL 持久化映射，Redis 缓存热点短码，布隆过滤器防穿透。</li>
+            <li>跳转：301 永久重定向利于 SEO 但难改；302 临时重定向便于统计和动态调整。</li>
+            <li>扩展：分库分表、按短码哈希路由、异步统计点击、过期清理、防刷限流。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="design-1" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="design-2">
+        <summary><span class="q-title">秒杀系统如何设计？<span class="q-meta"><span>高并发</span><span>系统设计</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：核心思路是「分层过滤，尽量把请求挡在数据库之前」。</div>
+          <ul>
+            <li>前端：按钮防重复、答题/验证码、静态化页面。</li>
+            <li>网关/Nginx：限流、黑名单、CDN 扛静态流量。</li>
+            <li>服务层：Redis 预扣库存（Lua 保证原子性），MQ 异步下单，库存最终落库。</li>
+            <li>数据库：乐观锁或 <code>update stock set count=count-1 where id=? and count&gt;0</code>，防止超卖。</li>
+            <li>兜底：熔断、降级、订单超时关闭、幂等和补偿任务。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="design-2" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="design-3">
+        <summary><span class="q-title">如何排查一个线上接口突然变慢？<span class="q-meta"><span>排障</span><span>全链路</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：按「用户 → 网关 → 服务 → 依赖」链路逐层缩小范围，用数据说话。</div>
+          <ol>
+            <li>确认范围：单接口还是全站、特定用户还是全部、什么时候开始、是否与发布/配置变更相关。</li>
+            <li>看监控：QPS、RT、错误率、JVM GC、线程池队列、连接池、CPU/内存/IO。</li>
+            <li>看链路：SkyWalking/Zipkin/OpenTelemetry 找耗时最长的 span。</li>
+            <li>看日志：慢 SQL、下游超时、异常堆栈、限流/降级记录。</li>
+            <li>止血优先：回滚、扩容、限流、降级；再定位根因并复盘。</li>
+          </ol>
+          <label class="mastered"><input type="checkbox" data-id="design-3" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="design-4">
+        <summary><span class="q-title">项目中用过最难的技术点是什么？怎么讲才有说服力？<span class="q-meta"><span>项目面</span><span>表达</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：用 STAR + 技术四段式：背景规模 → 问题根因 → 方案取舍 → 结果数据。</div>
+          <ul>
+            <li>背景：QPS、数据量、SLA、团队约束，越具体越可信。</li>
+            <li>问题：不要说「优化性能」，要说「P99 从 800ms 降到 120ms」这类明确指标。</li>
+            <li>方案：为什么选 A 不选 B，踩了什么坑，如何回滚。</li>
+            <li>结果：给出量化收益和可复用经验，诚实说明局限。</li>
+          </ul>
+          <div class="ask">追问：如果重来一次会怎么做？——提前埋点、先压测、分阶段灰度，避免一上来就大改。</div>
+          <label class="mastered"><input type="checkbox" data-id="design-4" /> 已掌握</label>
+        </div>
+      </details>
+
+      <details class="qa" data-id="design-5">
+        <summary><span class="q-title">如何设计一个可观测性体系？<span class="q-meta"><span>日志</span><span>指标</span><span>链路</span></span></span></summary>
+        <div class="answer">
+          <div class="lead">结论：可观测性三大支柱是 Metrics、Logging、Tracing，再配合告警和 On-call 流程。</div>
+          <ul>
+            <li>Metrics：Prometheus + Grafana，关注 RED（Rate、Errors、Duration）和 USE（Utilization、Saturation、Errors）。</li>
+            <li>Logging：结构化日志 + traceId 贯穿网关、服务、数据库；敏感字段脱敏。</li>
+            <li>Tracing：OpenTelemetry / SkyWalking，采样策略要在成本与排查能力间平衡。</li>
+            <li>告警：按影响面分级，避免告警风暴；每条告警都要有明确处理手册。</li>
+            <li>JFR/async-profiler 补充 JVM 内部视角，尤其适合分析 GC、锁竞争和虚拟线程 pinned。</li>
+          </ul>
+          <label class="mastered"><input type="checkbox" data-id="design-5" /> 已掌握</label>
+        </div>
+      </details>
+    </section>
+
+    <div class="note">
+      <h3>答题建议</h3>
+      不要只背结论。面试题更看重「为什么」和「边界」：先给一句结论，再讲实现机制，接着说明适用条件和踩坑点，最后补一句真实项目里的做法。对于 JDK 21/25、虚拟线程、ScopedValue、Spring Boot 4 这类新考点，能说出版本差异和取舍，会比单纯背 API 更有竞争力。
+    </div>
+
+    <footer>
+      参考：OpenJDK JEP 491 / JEP 506、Spring Boot 文档、MySQL/Redis 官方设计说明。本页为学习整理，题目和答案会随技术版本演进持续更新。
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var search = document.getElementById('search');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.category'));
+    var questions = Array.prototype.slice.call(document.querySelectorAll('details.qa'));
+    var visibleCount = document.getElementById('visibleCount');
+    var navAll = document.getElementById('navAll');
+    var progressText = document.getElementById('progressText');
+    var progressBar = document.getElementById('progressBar');
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.mastered input'));
+    var STORE_KEY = 'java-interview-mastered-v1';
+    var currentFilter = 'all';
+
+    navAll.textContent = questions.length;
+
+    function loadMastered() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMastered(state) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    var mastered = loadMastered();
+
+    function applyMastered() {
+      var count = 0;
+      boxes.forEach(function (box) {
+        var id = box.dataset.id;
+        var checked = !!mastered[id];
+        box.checked = checked;
+        var q = document.querySelector('details.qa[data-id="' + id + '"]');
+        if (q) q.classList.toggle('done', checked);
+        if (checked) count++;
+      });
+      progressText.textContent = count + ' / ' + boxes.length;
+      progressBar.style.width = (boxes.length ? (count / boxes.length * 100) : 0) + '%';
+    }
+
+    function applyFilter() {
+      var keyword = (search.value || '').trim().toLowerCase();
+      var shown = 0;
+
+      sections.forEach(function (section) {
+        var sectionShown = 0;
+        var qs = Array.prototype.slice.call(section.querySelectorAll('details.qa'));
+        qs.forEach(function (q) {
+          var matchCat = currentFilter === 'all' || section.dataset.cat === currentFilter;
+          var matchText = !keyword || q.textContent.toLowerCase().indexOf(keyword) >= 0;
+          var show = matchCat && matchText;
+          q.hidden = !show;
+          if (show) { sectionShown++; shown++; }
+        });
+        section.hidden = sectionShown === 0;
+      });
+
+      visibleCount.textContent = '显示 ' + shown + ' / ' + questions.length + ' 题';
+      chips.forEach(function (c) { c.classList.toggle('active', c.dataset.filter === currentFilter); });
+      navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.filter === currentFilter); });
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        currentFilter = chip.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    navLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+        currentFilter = link.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    search.addEventListener('input', applyFilter);
+
+    document.getElementById('expandAll').addEventListener('click', function () {
+      questions.forEach(function (q) { if (!q.hidden) q.open = true; });
+    });
+
+    document.getElementById('collapseAll').addEventListener('click', function () {
+      questions.forEach(function (q) { q.open = false; });
+    });
+
+    document.getElementById('resetMastered').addEventListener('click', function () {
+      mastered = {};
+      saveMastered(mastered);
+      applyMastered();
+    });
+
+    boxes.forEach(function (box) {
+      box.addEventListener('change', function () {
+        mastered[box.dataset.id] = box.checked;
+        if (!box.checked) delete mastered[box.dataset.id];
+        saveMastered(mastered);
+        applyMastered();
+      });
+    });
+
+    applyMastered();
+    applyFilter();
+  })();
+</script>
+</body>
+</html>

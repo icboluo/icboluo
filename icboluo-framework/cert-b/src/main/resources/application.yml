@@ -1,0 +1,10 @@
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    # 自签名 PEM 证书，仅用于本地 HTTPS demo（SAN: localhost, 127.0.0.1）
+    certificate: classpath:certs/cert-b.crt
+    certificate-private-key: classpath:certs/cert-b.key
+spring:
+  application:
+    name: cert-b

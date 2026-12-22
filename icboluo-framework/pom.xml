@@ -13,6 +13,8 @@
     <modules>
         <module>icboluo-framework-base</module>
         <module>icboluo-framework-spring</module>
+        <module>cert-a</module>
+        <module>cert-b</module>
     </modules>
 
     <dependencies>
