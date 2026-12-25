@@ -165,26 +165,6 @@
       font-size: 17px;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .btn:hover { border-color: var(--brand); }
-    .btn.primary { background: var(--brand); color: #071224; border-color: var(--brand); font-weight: 700; }
-
     section {
       margin-top: 38px;
       scroll-margin-top: 24px;
@@ -386,7 +366,7 @@
 
     @media print {
       body { background: #fff; color: #111; }
-      .sidebar, .hero-actions, .copy { display: none; }
+      .sidebar, .copy { display: none; }
       .layout { display: block; max-width: none; padding: 0; }
       .hero, .card, .mini, .diagram, .table-wrap { background: #fff; border-color: #ccc; box-shadow: none; color: #111; }
       h1, h2, h3, strong, summary { color: #111; }
@@ -426,11 +406,6 @@
       <p class="lead">
         这些概念经常一起出现，但解决的并不是同一个问题。本文用「证明你是谁 → 发凭证 → 带着凭证访问 → 系统判断你能做什么」这条主线，把 HTTP 世界里的身份认证与授权讲清楚。
       </p>
-      <div class="hero-actions">
-        <button class="btn primary" onclick="window.print()">打印 / 导出 PDF</button>
-        <a class="btn" href="#overview">从概念开始</a>
-        <a class="btn" href="#compare">直接看对比</a>
-      </div>
     </header>
 
     <section id="overview">
